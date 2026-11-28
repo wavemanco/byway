@@ -86,8 +86,9 @@ export interface PricePage {
   /**
    * The page draws tables from its components' data, where a model the table hides behind a toggle is still listed: on
    * 2026-11-16 OpenAI's Standard image table hid the 2.5 models, so in its text they appeared first in the Batch table,
-   * at half price. A row whose model the data names is read from the first entry that names it, the Standard table's
-   * (the Batch entry follows), never from the text, so a Batch row is not read as Standard (PRICES-1).
+   * at half price; on 2026-11-28 its Standard text table showed only its newest rows, and gpt-6-luna's first row in the
+   * text was Batch's. A row whose model the data names is read from the first entry that names it, the Standard
+   * table's (the Batch entry follows), never from the text, so a Batch row is not read as Standard (PRICES-1).
    */
   propsRows?: boolean;
 }
@@ -264,15 +265,18 @@ export function priceStretch(text: string, name: string, otherNames: readonly st
 }
 
 /**
- * A model's figures in the data a page draws its tables from, as OpenAI's page writes its image tables (entities
- * decoded): `"model":[0,"<id>"],"rows":[1,[[1,[[0,"Image"],[0,8],[0,30],[0,2]]],...]]`, from the first entry that names
- * the model, its Standard table's; undefined when no entry names it.
+ * A model's figures in the data a page draws its tables from, as OpenAI's page writes them (entities decoded): its
+ * image tables as `"model":[0,"<id>"],"rows":[1,[[1,[[0,"Image"],[0,8],[0,30],[0,2]]],...]]`, its text tables as one
+ * row per model, `[[0,"<id>"],[0,0.1],[0,0.01],[0,0.125],[0,0.5]]` (input, cached input, cache writes, output). Read
+ * from the first entry that names the model, its Standard table's; undefined when no entry names it.
  */
 export function propsFigures(attributes: string, name: string): number[] | undefined {
   const key = `"model":[0,${JSON.stringify(name)}],"rows":`;
-  const at = attributes.indexOf(key);
-  if (at < 0) return undefined;
-  const open = at + key.length;
+  const model = attributes.indexOf(key);
+  // 2026-11-28: the Standard text table shows its newest rows only, so gpt-6-luna's first row in the text was Batch's.
+  const row = model < 0 ? attributes.indexOf(`[[0,${JSON.stringify(name)}],`) : -1;
+  if (model < 0 && row < 0) return undefined;
+  const open = model < 0 ? row : model + key.length;
   let depth = 0;
   let end = open;
   for (; end < attributes.length; end++) {

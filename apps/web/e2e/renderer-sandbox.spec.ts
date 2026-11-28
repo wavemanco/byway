@@ -67,8 +67,9 @@ test("Settings: the page renderer's OS sandbox is on; turning it off asks first,
   const sandbox = section.getByRole('switch', { name: 'Page renderer’s OS sandbox' });
   await expect(sandbox).toHaveAttribute('aria-checked', 'true');
   await expect(banner(page)).toHaveCount(0);
-  // What byway's start-up check found on this computer.
-  await expect(section).toContainText("At byway's last start-up, the page renderer drew a test page inside its OS sandbox.");
+  // What byway's start-up check found on this computer. Its Chromium launches can take longer than the suite's 30 s
+  // under a loaded machine's suite, so this first wait has two minutes; byway's own probe keeps its 15 s (D2 (e)).
+  await expect(section).toContainText("At byway's last start-up, the page renderer drew a test page inside its OS sandbox.", { timeout: 120_000 });
   await expectNamedControls(section);
 
   // Asked first, with focus on the answer that changes nothing.

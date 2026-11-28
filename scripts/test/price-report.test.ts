@@ -348,6 +348,23 @@ describe("the weekly run's price report (PRICE-CADENCE)", () => {
     expect(propsFigures('{"model":[0,"gpt-9"],"rows":[1,[[0,7]]]}', 'gpt-image-2.5-flare')).toBeUndefined();
   });
 
+  it("reads a text model from the data when the Standard table shows only its newest rows, and never takes its Batch row for Standard (2026-11-28)", () => {
+    const page = pricePages(CHECKED).find((p) => p.label === 'OpenAI')!;
+    const luna = page.rows.find((r) => r.model === 'gpt-6-luna')!;
+    const others = page.rows.filter((r) => r !== luna);
+    // As the page writes a text table's row: name, input, cached input, cache writes, output; Standard's table first.
+    const row = (k: number) => `[1,[[0,"${luna.model}"],[0,${luna.inputPerMTok * k}],[0,${luna.cacheReadPerMTok! * k}],[0,${luna.cacheWritePerMTok! * k}],[0,${luna.outputPerMTok * k}]]]`;
+    const body = (standard: number) => {
+      const data = `{"rows":[1,[${row(standard)}]]},{"rows":[1,[${row(standard / 2)}]]}`.replace(/"/g, '&quot;');
+      const batch = `<h4>Batch</h4><table><tr><td>${luna.model}</td>${[luna.inputPerMTok, luna.outputPerMTok, luna.cacheReadPerMTok!, luna.cacheWritePerMTok!].map((n) => `<td>${$((n * standard) / 2)}</td>`).join('')}</tr></table>`;
+      return openaiPage(others).replace('</body>', `<astro-island props="${data}"></astro-island>${batch}</body>`);
+    };
+    const flagged = (b: string) => pageReport(page, b, [openaiScript()]).lines.filter((l) => l.includes(` ${luna.model}:`));
+    expect(flagged(body(1))).toEqual([]);
+    expect(flagged(body(2))).toHaveLength(1);
+    expect(propsFigures(`[[0,"${luna.model}"],[0,0.1],[0,"-"],[0,0.5]]`, luna.model)).toEqual([0.1, 0.5]);
+  });
+
   it('never fails: a page or list it cannot read is said in one line, and the others are still checked', async () => {
     const out = await run(web({ [OPENROUTER_MODELS]: new Error('getaddrinfo ENOTFOUND openrouter.ai'), 'https://ai.google.dev/gemini-api/docs/pricing?hl=en': 503, 'https://platform.claude.com/docs/en/about-claude/pricing.md': 'not a page' }).fetch);
     expect(out.lines).toContain('OpenRouter: its model list could not be read (getaddrinfo ENOTFOUND openrouter.ai), so this run did not check it.');
