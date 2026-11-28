@@ -85,10 +85,18 @@ export interface LongContextTier {
 // models no profile uses are on the pages: Claude Fable 5.2, at $8 / $40 against Fable 5.1's $10 / $50, and GPT Image
 // 2.6, at the 2.5 models' prices (backlog row B-192). PRICES_CHECKED is that day: this read ran in the evening of
 // 2026-11-16, Pacific time, which was the early hours of 2026-11-17 UTC.
-const ANTHROPIC = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-10-18, 2026-10-22 and 2026-11-16';
-const OPENAI = 'developers.openai.com/api/docs/pricing, read 2026-10-18, 2026-10-21, 2026-10-22 and 2026-11-16';
-const GOOGLE = 'ai.google.dev/gemini-api/docs/pricing (page dated 2026-10-16), read 2026-10-18, 2026-10-21 (page dated 2026-10-19), 2026-10-22 (page dated 2026-10-22) and 2026-11-16 (moved to aistudio.google.com/docs/pricing)';
-const OPENROUTER = 'openrouter.ai/api/v1/models (pricing.prompt / pricing.completion), read 2026-10-18, 2026-10-22 and 2026-11-16';
+//
+// Every row was read again on 2026-11-28, the re-read the weekly report of 2026-11-23 called for, since it could not
+// find gpt-6-luna's figures; every figure the rows record matched its page. OpenAI's Standard text table now shows its
+// newest rows only and hides the rest behind a toggle, so in the page's text gpt-6-luna appeared first in the Batch
+// table at half price; the report now reads a text model's row from the page's data too (propsRows), where its
+// Standard row, the first entry naming it, still gives these figures. Every model the profiles name is still offered
+// (profiles.ts). Two newer OpenAI models no profile uses are on the pages: gpt-6.2-astra, at $8 / $40 against
+// gpt-6-astra's $10 / $50, and gpt-6.2-sol, at gpt-6.1-sol's $2 / $10 (backlog row B-192). PRICES_CHECKED is that day.
+const ANTHROPIC = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28';
+const OPENAI = 'developers.openai.com/api/docs/pricing, read 2026-10-18, 2026-10-21, 2026-10-22, 2026-11-16 and 2026-11-28';
+const GOOGLE = 'ai.google.dev/gemini-api/docs/pricing (page dated 2026-10-16), read 2026-10-18, 2026-10-21 (page dated 2026-10-19), 2026-10-22 (page dated 2026-10-22), 2026-11-16 (moved to aistudio.google.com/docs/pricing) and 2026-11-28';
+const OPENROUTER = 'openrouter.ai/api/v1/models (pricing.prompt / pricing.completion), read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28';
 
 /**
  * The day byway's prices were last checked: the last day every row a provider charges for was read against its page
@@ -102,7 +110,7 @@ const OPENROUTER = 'openrouter.ai/api/v1/models (pricing.prompt / pricing.comple
  * agent's or a person's (AGENTS.md). pricing.test.ts holds every paid row's source to name this day, and no source to
  * name a later one.
  */
-export const PRICES_CHECKED = '2026-11-16';
+export const PRICES_CHECKED = '2026-11-28';
 
 export const PRICES: readonly PriceRow[] = [
   // Anthropic, first-party API, global routing (no inference_geo multiplier). No row has a long-context tier: the page's
@@ -259,7 +267,7 @@ export const PRICES: readonly PriceRow[] = [
     inputPerMTok: 0,
     outputPerMTok: 0,
     perSecondUsd: 0.07,
-    source: 'fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video, read 2026-10-18, 2026-10-22 and 2026-11-16',
+    source: 'fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28',
   },
   // kling-video/v3/pro/image-to-video: "$0.112 (audio off)" per second of video ($0.168 with audio, $0.196 with voice
   // control). The gateway always sends generate_audio: false.
@@ -269,11 +277,11 @@ export const PRICES: readonly PriceRow[] = [
     inputPerMTok: 0,
     outputPerMTok: 0,
     perSecondUsd: 0.112,
-    source: 'fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video, read 2026-10-18, 2026-10-22 and 2026-11-16',
+    source: 'fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28',
   },
   // ffmpeg-api/extract-frame (the relay anchor: a clip's last frame): "Your request will cost $0.0002 per second" of
   // compute. fal does not report the seconds to the client; the gateway charges a fixed upper bound (providers/fal.ts).
-  { provider: 'fal', model: 'fal-ai/ffmpeg-api/extract-frame', inputPerMTok: 0, outputPerMTok: 0, perSecondUsd: 0.0002, source: 'fal.ai/models/fal-ai/ffmpeg-api/extract-frame, read 2026-10-18, 2026-10-22 and 2026-11-16' },
+  { provider: 'fal', model: 'fal-ai/ffmpeg-api/extract-frame', inputPerMTok: 0, outputPerMTok: 0, perSecondUsd: 0.0002, source: 'fal.ai/models/fal-ai/ffmpeg-api/extract-frame, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28' },
 
   // The demo-mode mock costs nothing.
   { provider: 'mock', model: 'mock-big', inputPerMTok: 0, outputPerMTok: 0, source: 'byway mock provider, 2026-10-07' },
