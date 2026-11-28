@@ -68,11 +68,13 @@ describe('the provider Agent', () => {
 
   // Every undici 7.x before 7.30.1 has advisories published against it (GitHub's advisory database and undici's own,
   // read 2026-10-23): 7.18.2, the version Node 24.13.1 bundles and the gateway first pinned, has 23, and 7.29.1 and
-  // 7.30.0 still have the eight of 2026-10-15. So the package the gateway fetches through is never older than 7.30.1.
-  it('is undici 7.30.1 or later, the first 7.x clear of every published advisory', () => {
+  // 7.30.0 still have the eight of 2026-10-15. On 2026-11-16 undici's own repository published six against 7.30.1 (one
+  // high, GHSA-mqg3-3v4r-cm32), all fixed in 7.30.2 (backlog row B-185). So the package the gateway fetches through is
+  // never older than 7.30.2.
+  it('is undici 7.30.2 or later, the first 7.x clear of every published advisory', () => {
     const { version } = createRequire(import.meta.url)('undici/package.json') as { version: string };
     const [major = 0, minor = 0, patch = 0] = version.split('.').map((part) => Number.parseInt(part, 10));
-    expect(major * 1e6 + minor * 1e3 + patch, `undici ${version}`).toBeGreaterThanOrEqual(7_030_001);
+    expect(major * 1e6 + minor * 1e3 + patch, `undici ${version}`).toBeGreaterThanOrEqual(7_030_002);
   });
 });
 
