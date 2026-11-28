@@ -1,0 +1,9 @@
+22:11:18.065 fresh: healthy after 623 ms
+22:11:18.150 namespaces {"code":0,"out":"NamespaceInfo.Name                    temporal-system |   NamespaceInfo.Id                      32049b68-7872-4094-8e63-d0dd59896a83 |   NamespaceInfo.Description             Temporal internal system namespace |   NamespaceInfo.OwnerEmail              [an address]"}
+22:11:18.296 create default {"code":0,"out":"Namespace default successfully registered."}
+22:11:18.432 a workflow started in default after 282 ms
+22:11:19.873 again: healthy after 372 ms
+22:11:19.981 namespaces {"code":0,"out":"NamespaceInfo.Name                    temporal-system |   NamespaceInfo.Id                      32049b68-7872-4094-8e63-d0dd59896a83 |   NamespaceInfo.Description             Temporal internal system namespace |   NamespaceInfo.OwnerEmail              [an address]"}
+22:11:20.122 describe spike-2 {"code":0,"out":"Execution Info: |   WorkflowId            spike-2 |   RunId                 01a22436-7509-72c4-b970-c0e493d0a3d1 |   Type                  SpikeWf"}
+22:11:21.165 db files temporal.sqlite 679936
+22:11:21.166 fresh errors []

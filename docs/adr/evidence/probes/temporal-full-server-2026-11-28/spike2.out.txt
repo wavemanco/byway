@@ -1,0 +1,16 @@
+22:09:32.207 healthy after 355 ms; waiting 15 s
+22:09:47.343 task queue spike {"code":0,"out":"Task Queue Statistics: |     BuildID    TaskQueueType  ApproximateBacklogCount  ApproximateBacklogAge  BacklogIncreaseRate  TasksAddRate  TasksDispatchRate |   UNVERSIONED  workflow                             1  1m 22.5815757s                 0.065289624   0.065289624                  0 |   UNVERSIONED  activity                             0  0s                                       0             0                  0 | Pollers: |   BuildID  TaskQueueType  Identity  LastAccessTime  RatePerSecond"}
+22:09:47.432 describe spike-1 {"code":0,"out":"Execution Info: |   WorkflowId            spike-1 |   RunId                 01a22433-c9dc-7bc4-9e05-2d2acb965e96 |   Type                  SpikeWf |   Namespace             default |   TaskQueue             spike |   AssignedBuildId         |   StartTime             1 minute ago |   ExecutionTime         1 minute ago |   StateTransitionCount  1 |   HistoryLength         2 |   HistorySize           243"}
+22:09:47.443 port 7300, no certificate: refused: ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED
+22:09:47.447 port 7300, other certificate: refused: ERR_SSL_TLSV1_ALERT_UNKNOWN_CA
+22:09:50.455 port 7300, leaf certificate: took the connection (24 bytes back, TLSv1.3)
+22:09:50.460 port 7301, no certificate: refused: ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED
+22:09:50.463 port 7301, other certificate: refused: ERR_SSL_TLSV1_ALERT_UNKNOWN_CA
+22:09:53.475 port 7301, leaf certificate: took the connection (24 bytes back, TLSv1.3)
+22:09:53.482 port 7302, no certificate: refused: ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED
+22:09:53.489 port 7302, other certificate: refused: ERR_SSL_TLSV1_ALERT_UNKNOWN_CA
+22:09:56.510 port 7302, leaf certificate: took the connection (24 bytes back, TLSv1.3)
+22:09:56.516 port 7303, no certificate: refused: ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED
+22:09:56.518 port 7303, other certificate: refused: ERR_SSL_TLSV1_ALERT_UNKNOWN_CA
+22:09:59.529 port 7303, leaf certificate: took the connection (24 bytes back, TLSv1.3)
+22:10:00.248 server log {"warn: HTTP API port has not been set. Nexus HTTP endpoints will not be available. To enable Nexus, follow these instructions: https://github.com/temporalio/temp":1,"error: service failures Not enough hosts to serve the request":2}

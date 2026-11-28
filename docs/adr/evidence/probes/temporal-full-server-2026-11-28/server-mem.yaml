@@ -1,0 +1,75 @@
+# enable-template
+# B-195 spike: Temporal's full server on byway's SQLite file, mutual TLS on every service, no HTTP API, no metrics.
+log:
+  stdout: true
+  level: warn
+persistence:
+  defaultStore: sqlite-default
+  visibilityStore: sqlite-visibility
+  numHistoryShards: 1
+  datastores:
+    sqlite-default:
+      sql: &sqlite
+        pluginName: "sqlite"
+        databaseName: "<fresh db folder>/temporal.sqlite"
+        connectAddr: "localhost"
+        connectProtocol: "tcp"
+        connectAttributes:
+          cache: "private"
+          setup: true
+        maxConns: 1
+        maxIdleConns: 1
+        maxConnLifetime: "1h"
+    sqlite-visibility:
+      sql: *sqlite
+global:
+  membership:
+    maxJoinDuration: 30s
+    broadcastAddress: "127.0.0.1"
+  tls:
+    internode:
+      server:
+        certData: {{ env "T_CERT" | quote }}
+        keyData: {{ env "T_KEY" | quote }}
+        requireClientAuth: true
+        clientCaData: [{{ env "T_CA" | quote }}]
+      client:
+        serverName: localhost
+        rootCaData: [{{ env "T_CA" | quote }}]
+    frontend:
+      server:
+        certData: {{ env "T_CERT" | quote }}
+        keyData: {{ env "T_KEY" | quote }}
+        requireClientAuth: true
+        clientCaData: [{{ env "T_CA" | quote }}]
+      client:
+        serverName: localhost
+        rootCaData: [{{ env "T_CA" | quote }}]
+    systemWorker:
+      certData: {{ env "T_CERT" | quote }}
+      keyData: {{ env "T_KEY" | quote }}
+      client:
+        serverName: localhost
+        rootCaData: [{{ env "T_CA" | quote }}]
+services:
+  frontend:
+    rpc: { grpcPort: 7300, membershipPort: 6300, bindOnLocalHost: true, httpPort: 0 }
+  matching:
+    rpc: { grpcPort: 7301, membershipPort: 6301, bindOnLocalHost: true }
+  history:
+    rpc: { grpcPort: 7302, membershipPort: 6302, bindOnLocalHost: true }
+  worker:
+    rpc: { grpcPort: 7303, membershipPort: 6303, bindOnLocalHost: true }
+clusterMetadata:
+  enableGlobalNamespace: false
+  failoverVersionIncrement: 10
+  masterClusterName: "active"
+  currentClusterName: "active"
+  clusterInformation:
+    active:
+      enabled: true
+      initialFailoverVersion: 1
+      rpcName: "frontend"
+      rpcAddress: "localhost:7300"
+dcRedirectionPolicy:
+  policy: "noop"

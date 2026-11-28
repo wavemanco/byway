@@ -1,0 +1,22 @@
+22:08:23.435 dev server up after 1119 ms
+22:08:23.550 dev: start a workflow {"code":0,"out":"Running execution: |   WorkflowId  spike-1 |   RunId       01a22433-c9dc-7bc4-9e05-2d2acb965e96"}
+22:08:24.381 dev db files temporal.sqlite 663552, temporal.sqlite-journal 4612
+22:08:24.873 first: healthy over mutual TLS after 491 ms
+22:08:25.062 describe spike-1 over TLS {"code":0,"out":"Execution Info: |   WorkflowId            spike-1 |   RunId                 01a22433-c9dc-7bc4-9e05-2d2acb965e96"}
+22:08:25.171 namespaces {"code":0,"out":"NamespaceInfo.Name                    default |   NamespaceInfo.Id                      01a22433-c85f-71b3-9da4-e6516fadafec |   NamespaceInfo.Description              "}
+22:08:25.254 plain-text client {"code":1,"out":"Error: failed connecting to Temporal server at 127.0.0.1:7300: the server requires TLS but the CLI is connecting without it |   Namespace: default |   TLS: false"}
+22:08:25.334 TLS client with no certificate {"code":1,"out":"Error: failed connecting to Temporal server at 127.0.0.1:7300: TLS handshake failed: server requires client certificate (mTLS) |   Namespace: default |   TLS: true"}
+22:08:25.431 TLS client with another CA's certificate {"code":1,"out":"Error: failed connecting to Temporal server at 127.0.0.1:7300: TLS handshake failed: server requires client certificate (mTLS) |   Namespace: default |   TLS: true"}
+22:08:25.442 port 7300: listening; TLS without a client cert: handshake done (authorized=true)
+22:08:25.445 port 7301: listening; TLS without a client cert: handshake done (authorized=true)
+22:08:25.447 port 7302: listening; TLS without a client cert: handshake done (authorized=true)
+22:08:25.449 port 7303: listening; TLS without a client cert: handshake done (authorized=true)
+22:08:28.457 port 6300: listening; TLS: no answer in 3 s
+22:08:31.473 port 6301: listening; TLS: no answer in 3 s
+22:08:34.478 port 6302: listening; TLS: no answer in 3 s
+22:08:37.496 port 6303: listening; TLS: no answer in 3 s
+22:08:37.497 port 7243: not listening
+22:08:37.497 port 8000: not listening
+22:08:37.498 port 7936: not listening
+22:08:38.065 second: healthy over mutual TLS after 354 ms
+22:08:38.292 done
