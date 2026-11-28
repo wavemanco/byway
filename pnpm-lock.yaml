@@ -179,10 +179,10 @@ importers:
         version: 2.27.0(supports-color@8.1.1)
       openai:
         specifier: ^7.28.0
-        version: 7.28.0(undici@7.30.1)(ws@8.22.0)(zod@4.6.7)
+        version: 7.28.0(undici@7.30.2)(ws@8.22.0)(zod@4.6.7)
       undici:
-        specifier: 7.30.1
-        version: 7.30.1
+        specifier: 7.30.2
+        version: 7.30.2
     devDependencies:
       '@byway/catalog':
         specifier: workspace:*
@@ -2322,8 +2322,8 @@ packages:
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
-  undici@7.30.1:
-    resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
+  undici@7.30.2:
+    resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
     engines: {node: '>=20.18.1'}
 
   unified@11.0.5:
@@ -4193,9 +4193,9 @@ snapshots:
 
   obug@2.2.1: {}
 
-  openai@7.28.0(undici@7.30.1)(ws@8.22.0)(zod@4.6.7):
+  openai@7.28.0(undici@7.30.2)(ws@8.22.0)(zod@4.6.7):
     optionalDependencies:
-      undici: 7.30.1
+      undici: 7.30.2
       ws: 8.22.0
       zod: 4.6.7
 
@@ -4529,7 +4529,7 @@ snapshots:
 
   undici-types@8.9.0: {}
 
-  undici@7.30.1: {}
+  undici@7.30.2: {}
 
   unified@11.0.5:
     dependencies:
