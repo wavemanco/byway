@@ -17,7 +17,7 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input'
 const BLOCK = new Set(['address', 'article', 'aside', 'blockquote', 'body', 'center', 'details', 'dialog', 'dir', 'div', 'dl', 'dd', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'head', 'header', 'hgroup', 'hr', 'html', 'legend', 'li', 'listing', 'main', 'menu', 'nav', 'ol', 'p', 'plaintext', 'pre', 'search', 'section', 'summary', 'ul', 'xmp', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'caption', 'colgroup', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th']);
 /** Outside a table, browsers ignore these tags. */
 const TABLE_PART = new Set(['caption', 'colgroup', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th']);
-/** A table's tags: an element holding one is never removed (markOf). */
+/** A table's tags: an element holding one is never removed (markOf, removal.ts). */
 export const TABLE_TAGS = new Set(['table', 'caption', 'colgroup', 'col', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th']);
 /** A table and its parts: the innermost open one says whether content stands in a cell (see OpenElements.fosters). */
 const TABLE_STRUCT = new Set(['table', ...TABLE_PART]);
@@ -340,7 +340,7 @@ class OpenElements {
   /**
    * Browsers move this start tag's element out of the table, before it (foster parenting): it stands in a table, a row
    * group, a row or a column group, outside any cell or caption (a row opened inside a cell ends the cell in browsers,
-   * and the reader keeps that row innermost). The reader does not move it, so it never removes it (see markOf).
+   * and the reader keeps that row innermost). The reader does not move it, so it never removes it (see markOf, removal.ts).
    */
   fosters(t: TagToken): boolean {
     if (t.foreign || TABLE_STRUCT.has(t.name) || t.name === 'col' || t.name === 'script' || t.name === 'style' || t.name === 'template') return false;

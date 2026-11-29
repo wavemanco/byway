@@ -315,7 +315,7 @@ export function gapKept(p: PageDeck, el: El): boolean {
 /**
  * The removals an edit makes, given which slots hold text afterwards (placement's own result). No removal may join two
  * runs of text: neither two deck runs (two lines, or a line and text it was apart from), nor two blocks of text as
- * browsers show them (BLOCK; so a block between two runs of text that only inline elements, such as font, label or an
+ * browsers show them (BLOCK, read.ts; so a block between two runs of text that only inline elements, such as font, label or an
  * icon, hold apart is kept, empty). Weighed for all removals together, by union-find over both.
  */
 export function removalsFor(p: PageDeck, edit: PageEdit, hasText: (s: number) => boolean): { elements: number[]; brs: number[]; problems: string[] } {

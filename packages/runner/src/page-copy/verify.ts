@@ -285,7 +285,7 @@ function verify(before: string, after: string, edit: PageEdit, witness: Witness,
     got.forEach((g, k) => {
       if (g.links !== want[k]!.form.links) problems.push(`${want[k]!.line ? `Line ${want[k]!.line}` : 'Text you were not offered'}, read again, does not have its link words where ${want[k]!.line ? 'you put them' : 'they were'} (it reads "${g.shown}").`);
     });
-    // And read as browsers show blocks (BLOCK; end tags browsers ignore break nothing), with HTML whitespace collapsed:
+    // And read as browsers show blocks (BLOCK, read.ts; end tags browsers ignore break nothing), with HTML whitespace collapsed:
     // each block of text is the page before with the person's lines in place, each changed or deleted line keeping the
     // edge whitespace it had (so the separators between lines are the page's own). So no two runs of text that showed
     // apart now run together, on separate lines or as words on one line, and no space shows that did not, whatever

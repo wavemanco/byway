@@ -1,5 +1,8 @@
 /**
- * A web page's copy deck, and VOICE's exact write-back into the page (F07, ADR-0081). Imported only by copy.ts.
+ * A web page's copy deck, and VOICE's exact write-back into the page (F07, ADR-0081). Imported by copy.ts and page-arbiter.ts.
+ * The code is in page-copy/ (B-189): read.ts (the deck: INLINE, BLOCK, OpenElements, readPageCopy), edit.ts
+ * (readPageEdit), links.ts, removal.ts (removable, the <br> runs, gapKept, markOf), place.ts (placePageEdit, wordPairs)
+ * and verify.ts (pageEditProblems); this file re-exports the names the rest of byway uses.
  *
  * The deck: one line ("unit") per run of visible text, in reading order, read with the browser-faithful tokenizer
  * (html-tokens.ts). A run is text with no tag inside it but inline formatting (INLINE: a, abbr, b, bdi, bdo, cite,
