@@ -7,7 +7,7 @@ import type { Surface } from '../types.ts';
 import type { Browser, BrowserContext, Page, Route } from 'playwright';
 import type { RendererCheck } from './check.ts';
 import { allowedUrl, type ArtifactResolver, fileSaid, ORIGIN, PAGE_URL, type PageRenderer, RENDER_ALLOWLIST, type RenderOptions, type ShownText, type SurfaceShots } from './contract.ts';
-import { drawFailure, readFailure, refusalWaitedOut, screenshot, stopped } from './failures.ts';
+import { drawFailure, lastRefusal, readFailure, screenshot, stopped } from './failures.ts';
 import { launchChromium, LaunchFailed, type LaunchSetting, readyFailure, RENDERER_OS_SANDBOX_DEFAULT, TestPageLate } from './launch.ts';
 import { bytesSaid, type Fetches, MAX_STEPS, READ_CLOCK, READ_KEY, SETTLE_MS, STEP_MS, STEP_PX, Unloaded, VISITOR_BEGIN, VISITOR_INIT } from './visitor.ts';
 
@@ -251,7 +251,8 @@ export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer
   ): Promise<T> => {
     if (signal?.aborted) throw stopped(signal);
     const text = screen === 'text';
-    // A deadline that comes while a screenshot waits out Chromium's refusal carries that refusal as its cause (B-193).
+    // A deadline that comes while a screenshot is being taken again after Chromium refused it carries that refusal as its
+    // cause (B-193).
     const late = (cut: boolean, cause?: unknown) => {
       const s = Math.round(timeout / 1000);
       const also = cause === undefined ? undefined : { cause };
@@ -306,7 +307,7 @@ export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer
       work.catch(() => undefined);
       const limit = new Promise<never>((_, reject) => {
         const left = deadline === undefined ? timeout : Math.min(timeout, deadline - Date.now());
-        timer = setTimeout(() => reject(late(left < timeout, refusalWaitedOut(shown))), Math.max(left, 0));
+        timer = setTimeout(() => reject(late(left < timeout, lastRefusal(shown))), Math.max(left, 0));
         if (signal) {
           onAbort = () => reject(stopped(signal));
           // A cancel that came while the browser started has already fired: no event will follow.
