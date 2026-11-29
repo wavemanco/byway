@@ -7,7 +7,7 @@ import type { Surface } from '../types.ts';
 import type { Browser, BrowserContext, Page, Route } from 'playwright';
 import type { RendererCheck } from './check.ts';
 import { allowedUrl, type ArtifactResolver, fileSaid, ORIGIN, PAGE_URL, type PageRenderer, RENDER_ALLOWLIST, type RenderOptions, type ShownText, type SurfaceShots } from './contract.ts';
-import { drawFailure, readFailure, screenshot, stopped } from './failures.ts';
+import { drawFailure, readFailure, refusalWaitedOut, screenshot, stopped } from './failures.ts';
 import { launchChromium, LaunchFailed, type LaunchSetting, readyFailure, RENDERER_OS_SANDBOX_DEFAULT, TestPageLate } from './launch.ts';
 import { bytesSaid, type Fetches, MAX_STEPS, READ_CLOCK, READ_KEY, SETTLE_MS, STEP_MS, STEP_PX, Unloaded, VISITOR_BEGIN, VISITOR_INIT } from './visitor.ts';
 
@@ -251,11 +251,13 @@ export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer
   ): Promise<T> => {
     if (signal?.aborted) throw stopped(signal);
     const text = screen === 'text';
-    const late = (cut: boolean) => {
+    // A deadline that comes while a screenshot waits out Chromium's refusal carries that refusal as its cause (B-193).
+    const late = (cut: boolean, cause?: unknown) => {
       const s = Math.round(timeout / 1000);
+      const also = cause === undefined ? undefined : { cause };
       if (screen === 'check') return new TestPageLate(`The page renderer did not draw byway's test page within ${s} s.`);
-      if (cut) return new StepError(`The page did not finish ${text ? 'loading' : 'rendering'} in the time byway gives a page's ${text ? 'reads, so its text could not be read' : 'renders, so it could not be shown'}.`);
-      return new StepError(text ? `The page did not finish loading within ${s} s, so its text could not be read.` : `The page did not finish rendering within ${s} s, so it could not be shown.`);
+      if (cut) return new StepError(`The page did not finish ${text ? 'loading' : 'rendering'} in the time byway gives a page's ${text ? 'reads, so its text could not be read' : 'renders, so it could not be shown'}.`, also);
+      return new StepError(text ? `The page did not finish loading within ${s} s, so its text could not be read.` : `The page did not finish rendering within ${s} s, so it could not be shown.`, also);
     };
     if (deadline !== undefined && deadline <= Date.now()) throw late(true);
     // Counted on this browser until the load lets it go, below (render-browsers.ts). After byway closed the renderer, it
@@ -265,6 +267,7 @@ export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer
     let timer: NodeJS.Timeout | undefined;
     let onAbort: (() => void) | undefined;
     let opening: Promise<BrowserContext> | undefined;
+    let shown: Page | undefined;
     try {
       const work = (async () => {
         opening = b.newContext({
@@ -291,6 +294,7 @@ export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer
         await context.routeWebSocket(/.*/, (ws) => ws.close());
         await context.route('**/*', route(html, resolve, text, fetches));
         const page = await context.newPage();
+        shown = page;
         page.setDefaultTimeout(timeout);
         drawn?.({ osSandbox: browsers.osSandboxOf(b) ?? RENDERER_OS_SANDBOX_DEFAULT });
         await page.goto(PAGE_URL, { waitUntil: 'load', timeout });
@@ -302,7 +306,7 @@ export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer
       work.catch(() => undefined);
       const limit = new Promise<never>((_, reject) => {
         const left = deadline === undefined ? timeout : Math.min(timeout, deadline - Date.now());
-        timer = setTimeout(() => reject(late(left < timeout)), Math.max(left, 0));
+        timer = setTimeout(() => reject(late(left < timeout, refusalWaitedOut(shown))), Math.max(left, 0));
         if (signal) {
           onAbort = () => reject(stopped(signal));
           // A cancel that came while the browser started has already fired: no event will follow.

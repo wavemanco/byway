@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { afterAll, describe, expect, it, onTestFinished } from 'vitest';
+import { afterAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Browser, BrowserContext, LaunchOptions, Page } from 'playwright';
 import { StepError } from '../src/activities/failures.ts';
 import { SCREENSHOT_RETRY_PAUSES_MS } from '../src/pages/failures.ts';
@@ -629,9 +629,12 @@ describe('web-page RENDER with Playwright Chromium', () => {
     });
   };
 
-  it('takes a screenshot again when Chromium answers "Unable to capture screenshot", after a pause each time, twice at most (B-118, B-193)', async () => {
+  it('takes a screenshot again when Chromium answers "Unable to capture screenshot", after a pause each time, twice at most, each refusal tried again in the log (B-118, B-193)', async () => {
     // Seen on GitHub's Linux machine after a card's fonts had loaded, on commits that changed no code; there B-118's one
     // more try, made at once, was refused too, within the same render (B-193).
+    expect(SCREENSHOT_RETRY_PAUSES_MS).toEqual([500, 2_000]);
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => warned.mockRestore());
     const calls: { n: number; at: number }[] = [];
     const seen = (n: number) => void calls.push({ n, at: performance.now() });
     const [first, second] = SCREENSHOT_RETRY_PAUSES_MS;
@@ -642,27 +645,40 @@ describe('web-page RENDER with Playwright Chromium', () => {
     const shots = await flaky.render(SIMPLE, none, ['fold', 'desktop']);
     expect(shots.map((s) => s.tiles.length)).toEqual([1, 1]);
     expect(calls.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
-    // Each further try waits its pause, the first and then the longer second. A timer counts from the start of the event
-    // loop's turn, which on a busy machine can be well before the refusal, so each gap is held to most of its pause; tries
-    // made at once come milliseconds apart.
+    // Each further try waits its pause, the first and then the longer second. Node counts a timer from when it is set,
+    // so each gap is at least its pause, less a millisecond of rounding; 0.8 of it leaves room, and tries made at once
+    // come milliseconds apart.
     expect(gap(1)).toBeGreaterThanOrEqual(0.8 * first);
     expect(gap(2)).toBeGreaterThanOrEqual(0.8 * second);
     expect(gap(4)).toBeGreaterThanOrEqual(0.8 * first);
-    // Refused three times in a row: one plain step failure after three tries, not four.
+    // One line in the log for each refusal tried again, with Chromium's words and not Playwright's call log.
+    const lines = (): string[] => warned.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("the page renderer's screenshot"));
+    expect(lines()).toEqual([
+      "Chromium could not take the page renderer's screenshot (Unable to capture screenshot), try 1 of 3: byway tries again in 500 ms.",
+      "Chromium could not take the page renderer's screenshot (Unable to capture screenshot), try 2 of 3: byway tries again in 2000 ms.",
+      "Chromium could not take the page renderer's screenshot (Unable to capture screenshot), try 1 of 3: byway tries again in 500 ms.",
+    ]);
+    // Refused three times in a row: one plain step failure after three tries, not four; the third refusal is the failure.
     calls.length = 0;
+    warned.mockClear();
     const refused = playwrightPages({ launch: async () => refusing(await launchChromium(STATED), (n) => (seen(n), true)) });
     opened.push(refused);
     await expect(refused.render(SIMPLE, none, ['fold'])).rejects.toThrow('The page could not be drawn: the page renderer could not take its screenshot (Unable to capture screenshot).');
     expect(calls.map((c) => c.n)).toEqual([1, 2, 3]);
-    // Any other error is not tried again, and waits no pause.
+    expect(lines()).toHaveLength(2);
+    // Any other error is not tried again, and writes no line.
     calls.length = 0;
+    warned.mockClear();
     const crashed = playwrightPages({ launch: async () => refusing(await launchChromium(STATED), (n) => (seen(n), true), 'page.screenshot: Target crashed') });
     opened.push(crashed);
     await expect(crashed.render(SIMPLE, none, ['fold'])).rejects.toThrow('The page could not be drawn: the page renderer could not take its screenshot (Target crashed).');
     expect(calls.map((c) => c.n)).toEqual([1]);
+    expect(lines()).toEqual([]);
   }, 60_000);
 
-  it("a cancel during a screenshot's pause ends the render then, with its own reason; the try the pause then makes fails quietly on the closed page (B-193)", async () => {
+  it("a cancel during a screenshot's pause ends the render then, with its own reason; the try the pause then makes stays inside the render's own work (B-193)", async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => warned.mockRestore());
     const ctrl = new AbortController();
     const reason = new Error('cancelled by the run');
     const calls: { n: number }[] = [];
@@ -679,16 +695,35 @@ describe('web-page RENDER with Playwright Chromium', () => {
     const render = paused.render(SIMPLE, none, ['fold'], { signal: ctrl.signal });
     // The cancel's reason, not the pause waited out and a refusal's step failure after it.
     await expect(render).rejects.toBe(reason);
-    // The pause ends after the render has: its try reaches a page the cancel closed, and that failure stays inside the
-    // load (an unhandled one would fail this run, and in the engine end its process).
+    // The pause ends after the render has. Its try reaches a page the cancel closed, or one still closing, whose result
+    // is dropped; either way it stays inside the load (an unhandled rejection would fail this run, and in the engine end
+    // its process).
     await new Promise((r) => setTimeout(r, SCREENSHOT_RETRY_PAUSES_MS[0] + 500));
     expect(calls.map((c) => c.n)).toEqual([1, 2]);
+  }, 60_000);
+
+  it("the deadline during a screenshot's pause ends the render then, with the deadline's failure and the refusal it was waiting out as its cause (B-193)", async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => warned.mockRestore());
+    // Refused every time. The two pauses after the first refusal last 2.5 s; a deadline of 2.2 s from the start of the
+    // load comes inside them for any load under 2.2 s, before the third try.
+    const late = playwrightPages({ timeoutMs: 2_200, launch: async () => refusing(await launchChromium(STATED), () => true) });
+    opened.push(late);
+    const err = await late.render(SIMPLE, none, ['fold']).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StepError);
+    expect((err as Error).message).toBe('The page did not finish rendering within 2 s, so it could not be shown.');
+    expect(((err as Error).cause as Error | undefined)?.message).toMatch(/Unable to capture screenshot/);
+    // Wait out the pause still running, so its try ends inside this test.
+    await new Promise((r) => setTimeout(r, SCREENSHOT_RETRY_PAUSES_MS[1] + 500));
   }, 60_000);
 
   it('turns a renderer failure while drawing (a Playwright protocol error) into one plain step failure, not the raw error', async () => {
     // Seen under load in the dialog-interval test: Chromium refused the screenshot, and Playwright's own message reached
     // the step as it was, an error the workflow does not know (so Temporal retried it as if it were transient).
     // Refused every time: the renderer's further tries (B-118, B-193) are refused too.
+    // Their lines in the log are this test's own making: kept out of the run's output, where B-193 reads real ones.
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => warned.mockRestore());
     const failing = playwrightPages({ launch: async () => refusing(await launchChromium(STATED), () => true) });
     opened.push(failing);
     const err = await failing.render(SIMPLE, none, ['desktop', 'fold']).catch((e: unknown) => e);
