@@ -2,10 +2,10 @@
 import { StepError } from '../activities/failures.ts';
 import { renderBrowsers, RendererClosed } from '../render-browsers.ts';
 import { fetchHop, MAX_RENDER_FETCH_BYTES } from '../render-fetch.ts';
-import { type SandboxHost } from '../sandbox.ts';
-import { type Surface } from '../types.ts';
-import { type Browser, type BrowserContext, type Page, type Route } from 'playwright';
-import { type RendererCheck } from './check.ts';
+import type { SandboxHost } from '../sandbox.ts';
+import type { Surface } from '../types.ts';
+import type { Browser, BrowserContext, Page, Route } from 'playwright';
+import type { RendererCheck } from './check.ts';
 import { allowedUrl, type ArtifactResolver, fileSaid, ORIGIN, PAGE_URL, type PageRenderer, RENDER_ALLOWLIST, type RenderOptions, type ShownText, type SurfaceShots } from './contract.ts';
 import { drawFailure, readFailure, screenshot, stopped } from './failures.ts';
 import { launchChromium, LaunchFailed, type LaunchSetting, readyFailure, RENDERER_OS_SANDBOX_DEFAULT, TestPageLate } from './launch.ts';

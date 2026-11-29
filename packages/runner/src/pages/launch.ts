@@ -3,9 +3,9 @@ import { StepError } from '../activities/failures.ts';
 import { RendererClosed } from '../render-browsers.ts';
 import { browsersFolderOf, type ChromiumOnDisk, headlessShell, isChromiumMissing, isSandboxFailure, maybeTheSandbox, possibleSandboxCause, sandboxAdvice, sandboxFailureMessage, type SandboxHost, sandboxHost } from '../sandbox.ts';
 import { type Env, namesFromEnvFile, withoutSecrets } from '@byway/gateway';
-import { type Browser, type LaunchOptions } from 'playwright';
+import type { Browser, LaunchOptions } from 'playwright';
 import { firstLine, playwrightSaid } from './failures.ts';
-import { type PlaywrightPagesOptions } from './render.ts';
+import type { PlaywrightPagesOptions } from './render.ts';
 
 /** Chromium flags: WebRTC may not open UDP paths around the request filter. */
 const LAUNCH_ARGS: readonly string[] = ['--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--webrtc-ip-handling-policy=disable_non_proxied_udp'];

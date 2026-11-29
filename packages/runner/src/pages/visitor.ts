@@ -5,7 +5,7 @@ import { GONE_HERE, HIDDEN_HERE, LINE_END, LINE_START, LINK_CLOSE, LINK_DIGIT_0,
 export class Unloaded extends Error {}
 
 /**
- * A text read's record of the files its page fetches from admitted hosts (pages.ts route): how many are on their way, who
+ * A text read's record of the files its page fetches from admitted hosts (render.ts route): how many are on their way, who
  * waits for none to be, and the first that did not arrive whole (a failed connection, a body cut off at the byte cap, a
  * server error, a redirect byway does not follow). A file that is not there (a 404) is what a visitor's browser gets
  * too, so it is not one.

@@ -132,7 +132,7 @@ describe('namesFromEnvFile: what the secrets file listed into an environment', (
   });
 
   it('keeps the names across copies of this module: a Windows start from a lowercase drive letter loads two (B1)', async () => {
-    // serve.ts imports the gateway by path and pages.ts through @byway/gateway; from `c:\…` those are two module URLs, so
+    // serve.ts imports the gateway by path and pages/launch.ts through @byway/gateway; from `c:\…` those are two module URLs, so
     // two copies of this module. Here two copies are made by query string, which gives each its own module instance.
     type EnvModule = typeof import('../src/env.ts');
     const copy = async (name: string): Promise<EnvModule> => (await import(/* @vite-ignore */ `../src/env.ts?copy=${name}`)) as EnvModule;

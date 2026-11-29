@@ -14,7 +14,7 @@
  *   scripts/serve.ts) and `storeOsSandbox` (the store's setting, which only the worker gives a renderer);
  * - launching Chromium: `launchChromium`, `chromiumLaunchOptions`, the test-only `launch` seam (`launch:` and `.launch`),
  *   Playwright's own launch calls, every line that names Playwright's packages, Puppeteer or chromium-bidi in quotes (as
- *   an import does), which only pages.ts has besides two lines of the weekly pin report (scripts/playwright-pin.ts,
+ *   an import does), which only pages.ts's files in packages/runner/src/pages/ have besides two lines of the weekly pin report (scripts/playwright-pin.ts,
  *   ADR-0110) that name Playwright's packages to read their versions and load nothing, and every module loaded by a name
  *   its line does not write out (`import(name)`), which no line has, so the names that report holds load nothing
  *   through an import().
@@ -31,7 +31,7 @@
  * What it does not see: a use that names none of these (a namespace import called by a computed name, a require that
  * createRequire made, passed to another file under another name and called there with a computed name, SQL that builds
  * the table's or the column's name from pieces), a browser driver it does not list, a browser started as a program of
- * its own, and a change to the launch wiring inside the lines it pins (a retry without the sandbox inside pages.ts):
+ * its own, and a change to the launch wiring inside the lines it pins (a retry without the sandbox inside pages/launch.ts or render.ts):
  * launch.test.ts, pages.test.ts and renderer-check.test.ts check that behaviour. The store never writes the setting
  * except through setRendererSandbox (packages/store/test/renderer-settings.test.ts).
  */
@@ -243,7 +243,7 @@ const LAUNCH: Pin[] = [
     lines: [launchTs('return await chromium.launch(chromiumLaunchOptions(setting));')],
   },
   {
-    what: 'Playwright, Puppeteer or chromium-bidi, named only by pages.ts and the files in packages/runner/src/pages/, and by the pin report, which launches nothing',
+    what: 'Playwright, Puppeteer or chromium-bidi, named only by the files in packages/runner/src/pages/, and by the pin report, which launches nothing',
     pattern: /['"`](@playwright\/[\w-]+|playwright(-core|-chromium)?|puppeteer[\w-]*|chromium-bidi)['"`/]/,
     lines: [
       imported('packages/runner/src/pages/check.ts'),
@@ -288,6 +288,13 @@ const LAUNCH: Pin[] = [
     pattern: /\b(?:require|requireFromRunner)(?:\.resolve)?\s*\((?!\s*(?:'[^'\\\n]*'|"[^"\\\n]*"|`[^`\\$\n]*`)\s*[,)])/,
     lines: [],
   },
+  {
+    // Since B-189 split pages.ts, the pinned names pass between its files on import and re-export lines, which the pins
+    // above list by file alone: a second name given to one there would reach a caller no pin names (B-189's check).
+    what: 'a pinned name given a second name in an import or re-export: none',
+    pattern: /\b(?:launchChromium|chromiumLaunchOptions|playwrightPages|renderBrowsers|checkRenderer|storeOsSandbox|storeLastCheck)\s+as\s/,
+    lines: [],
+  },
 ];
 
 const PINS: Pin[] = [...SWITCH, ...OPTION, ...BUILD, ...LAUNCH];
@@ -298,7 +305,7 @@ const moved = (files: Source[]): string[] => PINS.filter((p) => JSON.stringify(u
 describe('only the person turns the OS sandbox off, in Settings (ADR-0105)', () => {
   it('reads the product sources', () => {
     const files = sources().map((s) => s.file);
-    for (const f of ['packages/runner/src/pages.ts', 'packages/runner/src/worker.ts', 'packages/store/src/store.ts', 'apps/web/src/server/api.ts', 'apps/web/app/api/renderer/route.ts', 'apps/web/instrumentation.ts', 'scripts/serve.ts']) expect(files).toContain(f);
+    for (const f of ['packages/runner/src/pages.ts', 'packages/runner/src/pages/launch.ts', 'packages/runner/src/pages/render.ts', 'packages/runner/src/pages/check.ts', 'packages/runner/src/worker.ts', 'packages/store/src/store.ts', 'apps/web/src/server/api.ts', 'apps/web/app/api/renderer/route.ts', 'apps/web/instrumentation.ts', 'scripts/serve.ts']) expect(files).toContain(f);
     expect(files.some((f) => f.includes('/test/') || f.endsWith('playwright.config.ts'))).toBe(false);
   });
 
@@ -351,6 +358,13 @@ describe('only the person turns the OS sandbox off, in Settings (ADR-0105)', () 
   ])('fails on %s', (_, lines) => {
     const files = [...sources(), { file: 'scripts/zz-way-round.ts', lines }];
     expect(moved(files)).not.toEqual([]);
+  });
+
+  /** A second name for the launch, inside the re-export line pages.ts already has, moves a pin too (B-189's check). */
+  it("fails on launchChromium given a second name in pages.ts's re-export line", () => {
+    const files = sources().map((s) => (s.file === PAGES ? { ...s, lines: s.lines.map((l) => l.replace(/\blaunchChromium, /, 'launchChromium, launchChromium as warmChromium, ')) } : s));
+    expect(files.find((s) => s.file === PAGES)?.lines.some((l) => l.includes('launchChromium as warmChromium'))).toBe(true);
+    expect(moved([...files, { file: 'scripts/zz-way-round.ts', lines: ['const w = await warmChromium({ osSandbox: false });'] }])).not.toEqual([]);
   });
 
   /** The pin report is allowed its two lines, nothing more: Playwright imported or loaded there moves a pin too (MI-3). */

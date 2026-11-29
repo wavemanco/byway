@@ -3,7 +3,7 @@
  * page) takes the shared browser, which is launched on first use and launched again after a crash, a disconnect or a
  * failed launch (ENG-14). A load counts on the browser it took until it lets it go.
  *
- * A load whose page does not close in time (pages.ts dispose: a stuck renderer, a browser that does not answer, or the
+ * A load whose page does not close in time (pages/render.ts dispose: a stuck renderer, a browser that does not answer, or the
  * engine's own thread paused) retires its browser instead of closing it: new loads launch another, and the loads still
  * on the retired one finish there. It is closed when the last of them lets it go, and at the latest one load's limit
  * plus the close limit after it was retired (the backstop). Every load on it is bounded by those two limits, so the
@@ -27,7 +27,7 @@
  * that browser, which close() then closes, or, waiting on another load's launch, may get byway's reason instead.
  */
 
-/** What byway's own closes of the renderer's browser say, first: a load they stop says so (pages.ts drawFailure). */
+/** What byway's own closes of the renderer's browser say, first: a load they stop says so (pages/failures.ts drawFailure). */
 export const BYWAY_CLOSED = 'byway closed the page renderer';
 
 /** A load that failed on a browser byway itself closed, or asked for one after byway closed the renderer: its message is the reason byway gave. */
@@ -64,9 +64,9 @@ export interface RenderBrowsers<B extends KeptBrowser> {
 }
 
 export interface RenderBrowsersOptions {
-  /** How long one load may take (pages.ts timeoutMs). */
+  /** How long one load may take (pages/render.ts timeoutMs). */
   timeoutMs: number;
-  /** How long a page's context may take to close, and a browser byway closes (pages.ts closeTimeoutMs). */
+  /** How long a page's context may take to close, and a browser byway closes (pages/render.ts closeTimeoutMs). */
   closeTimeoutMs: number;
   /**
    * The person's OS sandbox setting, read before each load (the store's; ADR-0105). None: on. A read that fails counts

@@ -1,7 +1,7 @@
 /** The exact verifier of a written page against the edit and placement's witness (page-copy.ts says how the parts fit). */
 import { decodeText, isHtmlSpace, noHtmlSpace, squashHtml, tokenize } from '../html-tokens.ts';
 import { type El, escMarks, inside, isControl, type PageDeck, readPageCopy, slotRaw, slotText, spanEnd } from './read.ts';
-import { type EditLine, type PageEdit } from './edit.ts';
+import type { EditLine, PageEdit } from './edit.ts';
 import { hrefOf, linesNamed } from './links.ts';
 import { brRuns, deletedUnitsOf, gapKept, namedWithoutText, removable, showsWithoutText, slotCounts, slotSpan, within } from './removal.ts';
 import { EDIT_MAX, editPairs, oneForOne, type Pairs, type Witness } from './place.ts';

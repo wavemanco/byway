@@ -1,7 +1,7 @@
 /** What a render or a read that failed says, and the screenshot's one retry (pages.ts says how the parts fit). */
 import { StepError } from '../activities/failures.ts';
 import { RendererClosed } from '../render-browsers.ts';
-import { type Page, type PageScreenshotOptions } from 'playwright';
+import type { Page, PageScreenshotOptions } from 'playwright';
 
 /**
  * A render's failure as its step sees it. A step failure (the deadline, a Chromium that could not start) and a cancel

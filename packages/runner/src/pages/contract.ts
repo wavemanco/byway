@@ -1,5 +1,5 @@
 /** What the page renderer offers byway: its surfaces and options, the text a page shows with its markers, and the hosts a page may load from (pages.ts says how the parts fit). */
-import { type Surface } from '../types.ts';
+import type { Surface } from '../types.ts';
 
 /** One surface's screenshots: whole-page tiles top to bottom, or the single first-screen shot. */
 export interface SurfaceShots {

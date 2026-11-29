@@ -1,8 +1,8 @@
 /** byway's start-up check of the page renderer, its limit and the line it prints (pages.ts says how the parts fit). */
 import { StepError } from '../activities/failures.ts';
 import { isSandboxFailure, sandboxAdvice, sandboxFailureMessage, type SandboxHost, sandboxHost } from '../sandbox.ts';
-import { type RendererCheckRecord } from '@byway/contracts';
-import { type Browser } from 'playwright';
+import type { RendererCheckRecord } from '@byway/contracts';
+import type { Browser } from 'playwright';
 import { chromiumOnDisk, launchFailure, type LaunchSetting } from './launch.ts';
 import { playwrightPages } from './render.ts';
 

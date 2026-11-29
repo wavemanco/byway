@@ -46,6 +46,12 @@
  * route sees it (a meta refresh to about:blank) is a plain StepError. Its scripts run under a stopped clock and a seeded
  * Math.random, so a page reads the same each time; the page is scrolled through and back, and what each character
  * shows is measured from its box (ShownText). It runs under the same sandbox setting as a render.
+ *
+ * The code is in pages/ (B-189): contract.ts (the surfaces and options, ShownText and its markers, the allowlist, the
+ * address a page is served at), launch.ts (launchChromium and chromiumLaunchOptions, Chromium on disk, launchFailure),
+ * render.ts (playwrightPages, its renders and reads), visitor.ts (the read inside Chromium), check.ts (checkRenderer)
+ * and failures.ts (drawFailure, readFailure, the screenshot's one retry); this file re-exports the names the rest of
+ * byway uses.
  */
 export type { Surface } from './types.ts';
 export { isSurface, SURFACES } from './surfaces.ts';
