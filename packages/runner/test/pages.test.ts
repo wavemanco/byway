@@ -718,23 +718,29 @@ describe('web-page RENDER with Playwright Chromium', () => {
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     onTestFinished(() => warned.mockRestore());
     // Refused every time. The two pauses after the first refusal last 2.5 s; a deadline of 2.2 s from the start of the
-    // load comes inside them for any load under 2.2 s, before the third try.
-    const late = playwrightPages({ timeoutMs: 2_200, launch: async () => refusing(await launchChromium(STATED), () => true) });
-    opened.push(late);
-    const err = await late.render(SIMPLE, none, ['fold']).catch((e: unknown) => e);
+    // load comes inside them for any load under 2.2 s, before the third try. On a busy machine the load alone can use up
+    // the 2.2 s before the first screenshot, leaving no refusal to carry: then the render is made again, three at most.
+    let err: unknown;
+    for (let render = 0; render < 3; render++) {
+      let refused = 0;
+      const late = playwrightPages({ timeoutMs: 2_200, launch: async () => refusing(await launchChromium(STATED), () => (refused++, true)) });
+      opened.push(late);
+      err = await late.render(SIMPLE, none, ['fold']).catch((e: unknown) => e);
+      if (refused > 0) break;
+    }
     expect(err).toBeInstanceOf(StepError);
     expect((err as Error).message).toBe('The page did not finish rendering within 2 s, so it could not be shown.');
     expect(((err as Error).cause as Error | undefined)?.message).toMatch(/Unable to capture screenshot/);
     // Wait out the pause still running, so its try ends inside this test.
     await new Promise((r) => setTimeout(r, SCREENSHOT_RETRY_PAUSES_MS[1] + 500));
-    // Refused once, then the try after the pause never answers (a capture that hangs): the deadline comes during that
-    // try, at 2.2 s for any load under 1.7 s, and its failure still carries the refusal before it.
-    const hung = playwrightPages({ timeoutMs: 2_200, launch: async () => refusing(await launchChromium(STATED), (n) => (n === 1 ? true : 'stall')) });
+    // Refused once, then the try after the pause never answers (a capture that hangs): with a deadline of 10 s, it comes
+    // during that try for any load under 9.5 s, and its failure still carries the refusal before it.
+    const hung = playwrightPages({ timeoutMs: 10_000, launch: async () => refusing(await launchChromium(STATED), (n) => (n === 1 ? true : 'stall')) });
     opened.push(hung);
     const stalled = await hung.render(SIMPLE, none, ['fold']).catch((e: unknown) => e);
-    expect((stalled as Error).message).toBe('The page did not finish rendering within 2 s, so it could not be shown.');
+    expect((stalled as Error).message).toBe('The page did not finish rendering within 10 s, so it could not be shown.');
     expect(((stalled as Error).cause as Error | undefined)?.message).toMatch(/Unable to capture screenshot/);
-  }, 60_000);
+  }, 90_000);
 
   it('turns a renderer failure while drawing (a Playwright protocol error) into one plain step failure, not the raw error', async () => {
     // Seen under load in the dialog-interval test: Chromium refused the screenshot, and Playwright's own message reached
