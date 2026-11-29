@@ -1,4 +1,5 @@
-/** What a render or a read that failed says, and the screenshot's one retry (pages.ts says how the parts fit). */
+/** What a render or a read that failed says, and the screenshot's further tries (pages.ts says how the parts fit). */
+import { setTimeout as pause } from 'node:timers/promises';
 import { StepError } from '../activities/failures.ts';
 import { RendererClosed } from '../render-browsers.ts';
 import type { Page, PageScreenshotOptions } from 'playwright';
@@ -38,19 +39,31 @@ export function readFailure(err: unknown, signal: AbortSignal | undefined): unkn
 }
 
 /**
- * A screenshot, taken once more when Chromium answers "Unable to capture screenshot" (B-118). Chromium's DevTools gives
- * that answer when the capture brought back no image from its compositor, not when it refuses the page's content: seen
- * on GitHub's Linux machine after a card's fonts had loaded, on two commits in a row that changed no code, and under load
- * while a page opened dialogs. Once more only, under the same deadline and cancel (loaded): a second refusal, or any
+ * The pauses before each further try of a screenshot Chromium could not capture: B-118 tried once more at once, and on
+ * GitHub's Linux machine both tries were refused within one render (B-193), so each further try waits a little longer.
+ */
+export const SCREENSHOT_RETRY_PAUSES_MS = [500, 2_000] as const;
+
+/**
+ * A screenshot, taken again when Chromium answers "Unable to capture screenshot" (B-118, B-193). Chromium's DevTools
+ * gives that answer when the capture brought back no image from its compositor, not when it refuses the page's content:
+ * seen on GitHub's Linux machine after a card's fonts had loaded, on commits that changed no code, and under load while a
+ * page opened dialogs. Playwright sends one capture and does not try again. Two more tries at most, after the pauses
+ * above, under the same deadline and cancel (loaded): those end the render during a pause too, and the try a pause then
+ * makes fails on the closed page, inside the load's own work, whose failure is already caught. A third refusal, or any
  * other error, is the render's plain step failure (drawFailure).
  */
 export async function screenshot(page: Page, opts: PageScreenshotOptions): Promise<Buffer> {
-  try {
-    return await page.screenshot(opts);
-  } catch (err) {
-    if (!/Unable to capture screenshot/.test(firstLine(err))) throw err;
-    return await page.screenshot(opts);
+  for (const ms of SCREENSHOT_RETRY_PAUSES_MS) {
+    try {
+      return await page.screenshot(opts);
+    } catch (err) {
+      if (!/Unable to capture screenshot/.test(firstLine(err))) throw err;
+    }
+    // Unreferenced: a pause the deadline or a cancel has already ended keeps nothing alive.
+    await pause(ms, undefined, { ref: false });
   }
+  return await page.screenshot(opts);
 }
 
 export const firstLine = (err: unknown): string => (err instanceof Error ? err.message : String(err)).split(/\r?\n/)[0] ?? '';
