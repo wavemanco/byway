@@ -8,6 +8,7 @@
  * Usage: node dialog-page.ts <variant>. Prints "rendered" or "rejected: <message>", then "survived" and exits 0.
  */
 import { playwrightPages } from '../../src/pages.ts';
+import { SCREENSHOT_RETRY_PAUSES_MS } from '../../src/pages/failures.ts';
 
 /** The re-check's variants (alert-variants.mts): dialogs on a timer, in a loop on load, and one of each kind. */
 const DIALOG_PAGES: Record<string, string> = {
@@ -28,8 +29,9 @@ if (html !== undefined) {
   } catch (e) {
     console.log(`rejected: ${(e as Error).message.split('\n')[0]}`);
   }
-  // Give any late rejection from the closed context time to surface before declaring the process alive.
-  await new Promise((r) => setTimeout(r, 1500));
+  // Give any late rejection from the closed context time to surface before declaring the process alive: past the last
+  // try a screenshot's pauses can make after the render has ended (B-193).
+  await new Promise((r) => setTimeout(r, 1500 + SCREENSHOT_RETRY_PAUSES_MS.reduce((a, b) => a + b, 0)));
   await pages.close();
   console.log('survived');
 }

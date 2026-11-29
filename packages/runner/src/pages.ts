@@ -50,7 +50,7 @@
  * The code is in pages/ (B-189): contract.ts (the surfaces and options, ShownText and its markers, the allowlist, the
  * address a page is served at), launch.ts (launchChromium and chromiumLaunchOptions, Chromium on disk, launchFailure),
  * render.ts (playwrightPages, its renders and reads), visitor.ts (the read inside Chromium), check.ts (checkRenderer)
- * and failures.ts (drawFailure, readFailure, the screenshot's one retry); this file re-exports the names the rest of
+ * and failures.ts (drawFailure, readFailure, the screenshot's further tries); this file re-exports the names the rest of
  * byway uses.
  */
 export type { Surface } from './types.ts';

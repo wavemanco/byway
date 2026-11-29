@@ -1,4 +1,5 @@
-/** What a render or a read that failed says, and the screenshot's one retry (pages.ts says how the parts fit). */
+/** What a render or a read that failed says, and the screenshot's further tries (pages.ts says how the parts fit). */
+import { setTimeout as pause } from 'node:timers/promises';
 import { StepError } from '../activities/failures.ts';
 import { RendererClosed } from '../render-browsers.ts';
 import type { Page, PageScreenshotOptions } from 'playwright';
@@ -38,18 +39,56 @@ export function readFailure(err: unknown, signal: AbortSignal | undefined): unkn
 }
 
 /**
- * A screenshot, taken once more when Chromium answers "Unable to capture screenshot" (B-118). Chromium's DevTools gives
- * that answer when the capture brought back no image from its compositor, not when it refuses the page's content: seen
- * on GitHub's Linux machine after a card's fonts had loaded, on two commits in a row that changed no code, and under load
- * while a page opened dialogs. Once more only, under the same deadline and cancel (loaded): a second refusal, or any
- * other error, is the render's plain step failure (drawFailure).
+ * The pauses before each further try of a screenshot Chromium could not capture: B-118 tried once more at once, and on
+ * GitHub's Linux machine both tries were refused within one render (B-193), so each further try waits a little longer.
+ */
+export const SCREENSHOT_RETRY_PAUSES_MS = [500, 2_000] as const;
+
+/** The last refusal of the screenshot each page is taking, from that refusal until the screenshot ends. */
+const refusals = new WeakMap<Page, unknown>();
+
+/**
+ * The last refusal of the screenshot `page` is taking, if one has been refused: loaded()'s deadline gives it as its
+ * failure's cause, whether the deadline comes during a pause or during the try after it.
+ */
+export const lastRefusal = (page: Page | undefined): unknown => (page === undefined ? undefined : refusals.get(page));
+
+/**
+ * A screenshot, taken again when Chromium answers "Unable to capture screenshot" (B-118, B-193). Chromium's DevTools
+ * gives that answer when the capture brought back no image from its compositor, not when it refuses the page's content:
+ * seen on GitHub's Linux machine after a card's fonts had loaded, on commits that changed no code, and under load while a
+ * page opened dialogs. Playwright sends one capture and does not try again. Two more tries at most, after the pauses
+ * above; each refusal, the third too, writes one line to the server log. They run under the same deadline and cancel
+ * (loaded), which end the render during a pause or a try too; the deadline's failure then carries the shot's last
+ * refusal as its cause (a step's failure keeps its message only, so in a run the log lines are what show it). A try a
+ * pause makes after the render has ended runs inside the load's own work, whose failure is already caught: it fails on
+ * the closed page, or, if the page is still closing, its result is dropped, and if Chromium refuses it, it writes one
+ * more line, for a try the render did not use. The pauses count against the deadline, so a render whose shots are
+ * refused one after another can end at its deadline rather than with the screenshot's failure, and a first screen is
+ * taken 0.5 s later if refused once, 2.5 s if twice. A third refusal, or any other error, is the render's plain step
+ * failure (drawFailure).
  */
 export async function screenshot(page: Page, opts: PageScreenshotOptions): Promise<Buffer> {
+  const tries = SCREENSHOT_RETRY_PAUSES_MS.length + 1;
   try {
-    return await page.screenshot(opts);
-  } catch (err) {
-    if (!/Unable to capture screenshot/.test(firstLine(err))) throw err;
-    return await page.screenshot(opts);
+    for (let i = 0; ; i++) {
+      try {
+        return await page.screenshot(opts);
+      } catch (err) {
+        if (!/Unable to capture screenshot/.test(firstLine(err))) throw err;
+        const ms = SCREENSHOT_RETRY_PAUSES_MS[i];
+        // One line for each refusal, so the server log shows how often Chromium refuses and how many tries a shot took
+        // (B-193).
+        console.warn(`Chromium could not take the page renderer's screenshot (${playwrightSaid(firstLine(err))}), try ${i + 1} of ${tries}: ${ms === undefined ? 'byway tries no more.' : `byway tries again in ${ms} ms.`}`);
+        if (ms === undefined) throw err;
+        refusals.set(page, err);
+        // Unreferenced: once the deadline or a cancel has ended the render, the pause left keeps the process alive no
+        // longer (while a render lasts, loaded()'s deadline timer does).
+        await pause(ms, undefined, { ref: false });
+      }
+    }
+  } finally {
+    refusals.delete(page);
   }
 }
 
