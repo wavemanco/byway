@@ -35,6 +35,15 @@ ship (ADR-0009). Never read that file, and never print, store, log, commit or re
 Its details (the names of its other repositories, its Actions minutes, plan, seats, price and overages) never go into
 byway's records; billing or organisation data a brief needs is said to the owner, not recorded (ADR-0107).
 
+## Commits take the owner's noreply address
+
+GitHub refuses a push whose commits carry the owner's private address, and on 2026-11-29 the owner asked that "all the
+new PRs should follow the no personal email rule Github is enforcing on my account". The main checkout sets `user.name`
+and `user.email` locally to the owner's GitHub noreply identity: commit there, or, in a clone (which copies no local
+config), set both from the main checkout's `git config --local` before committing. Never print the global address, and
+mask it when checking authors. Older commits on main carry the private address; the owner chose the same day not to
+rewrite that history ("don;t do any rewrites for this").
+
 ## At the start of a session: is the price table due for a re-read?
 
 byway's caps and recorded costs are only as true as its price table, `packages/gateway/src/prices.ts`. The owner chose a

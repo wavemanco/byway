@@ -720,13 +720,17 @@ describe('web-page RENDER with Playwright Chromium', () => {
     // Refused every time. The two pauses after the first refusal last 2.5 s; a deadline of 2.2 s from the start of the
     // load comes inside them for any load under 2.2 s, before the third try. On a busy machine the load alone can use up
     // the 2.2 s before the first screenshot, leaving no refusal to carry: then the render is made again, three at most.
+    // A render counts only if its first refusal came within 2.2 s of a time taken before the render started, so before
+    // its deadline, which is set later, once the browser is taken; a refusal asked for while the deadline closes the
+    // render comes too late to be its cause.
     let err: unknown;
     for (let render = 0; render < 3; render++) {
-      let refused = 0;
-      const late = playwrightPages({ timeoutMs: 2_200, launch: async () => refusing(await launchChromium(STATED), () => (refused++, true)) });
+      let first: number | undefined;
+      const late = playwrightPages({ timeoutMs: 2_200, launch: async () => refusing(await launchChromium(STATED), () => ((first ??= performance.now()), true)) });
       opened.push(late);
+      const from = performance.now();
       err = await late.render(SIMPLE, none, ['fold']).catch((e: unknown) => e);
-      if (refused > 0) break;
+      if (first !== undefined && first - from < 2_200 - 5) break;
     }
     expect(err).toBeInstanceOf(StepError);
     expect((err as Error).message).toBe('The page did not finish rendering within 2 s, so it could not be shown.');
