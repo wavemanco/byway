@@ -31,7 +31,7 @@
  * What it does not see: a use that names none of these (a namespace import called by a computed name, a require that
  * createRequire made, passed to another file under another name and called there with a computed name, SQL that builds
  * the table's or the column's name from pieces), a browser driver it does not list, a browser started as a program of
- * its own, and a change to the launch wiring inside the lines it pins (a retry without the sandbox inside pages/launch.ts or render.ts):
+ * its own, and a change to the launch wiring inside the lines it pins (a retry without the sandbox inside pages/launch.ts, render.ts or check.ts):
  * launch.test.ts, pages.test.ts and renderer-check.test.ts check that behaviour. The store never writes the setting
  * except through setRendererSandbox (packages/store/test/renderer-settings.test.ts).
  */
@@ -292,7 +292,7 @@ const LAUNCH: Pin[] = [
     // Since B-189 split pages.ts, the pinned names pass between its files on import and re-export lines, which the pins
     // above list by file alone: a second name given to one there would reach a caller no pin names (B-189's check).
     what: 'a pinned name given a second name in an import or re-export: none',
-    pattern: /\b(?:launchChromium|chromiumLaunchOptions|playwrightPages|renderBrowsers|checkRenderer|storeOsSandbox|storeLastCheck)\s+as\s/,
+    pattern: /\b(?:setRendererSandbox|updateRenderer|playwrightPages|renderBrowsers|checkRenderer|storeOsSandbox|storeLastCheck|launchChromium|chromiumLaunchOptions|createRequire|requireFromRunner)\s+as\s/,
     lines: [],
   },
 ];
@@ -365,6 +365,13 @@ describe('only the person turns the OS sandbox off, in Settings (ADR-0105)', () 
     const files = sources().map((s) => (s.file === PAGES ? { ...s, lines: s.lines.map((l) => l.replace(/\blaunchChromium, /, 'launchChromium, launchChromium as warmChromium, ')) } : s));
     expect(files.find((s) => s.file === PAGES)?.lines.some((l) => l.includes('launchChromium as warmChromium'))).toBe(true);
     expect(moved([...files, { file: 'scripts/zz-way-round.ts', lines: ['const w = await warmChromium({ osSandbox: false });'] }])).not.toEqual([]);
+  });
+
+  /** A second name for createRequire on the import line dev-engine.ts already has moves a pin too (B-189's re-check). */
+  it("fails on createRequire given a second name in dev-engine.ts's import line", () => {
+    const files = sources().map((s) => (s.file === 'packages/runner/src/dev-engine.ts' ? { ...s, lines: s.lines.map((l) => l.replace(/\{ createRequire \}/, '{ createRequire, createRequire as makeLoader }')) } : s));
+    expect(files.find((s) => s.file === 'packages/runner/src/dev-engine.ts')?.lines.some((l) => l.includes('createRequire as makeLoader'))).toBe(true);
+    expect(moved(files)).not.toEqual([]);
   });
 
   /** The pin report is allowed its two lines, nothing more: Playwright imported or loaded there moves a pin too (MI-3). */
