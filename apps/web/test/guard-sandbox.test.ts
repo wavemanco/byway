@@ -90,7 +90,10 @@ function uses(pattern: RegExp, files: Source[] = sources()): string[] {
 const imported = (file: string) => `${file}: (import or re-export)`;
 const PAGES = 'packages/runner/src/pages.ts';
 const in_ = (file: string) => (line: string) => `${file}: ${line}`;
-const pages = in_(PAGES);
+/** pages.ts's code since B-189 split it by job (pages.ts re-exports their names). */
+const launchTs = in_('packages/runner/src/pages/launch.ts');
+const renderTs = in_('packages/runner/src/pages/render.ts');
+const checkTs = in_('packages/runner/src/pages/check.ts');
 
 interface Pin {
   what: string;
@@ -146,7 +149,7 @@ const SWITCH: Pin[] = [
 
 /** Chromium's sandbox option: only the one stated launch, from the setting. */
 const OPTION: Pin[] = [
-  { what: 'chromiumSandbox: the stated launch', pattern: /\bchromiumSandbox\b/, lines: [pages('return { headless: true, chromiumSandbox: setting.osSandbox, args: [...LAUNCH_ARGS], env: withoutSecrets(env, namesFromEnvFile(env)) };')] },
+  { what: 'chromiumSandbox: the stated launch', pattern: /\bchromiumSandbox\b/, lines: [launchTs('return { headless: true, chromiumSandbox: setting.osSandbox, args: [...LAUNCH_ARGS], env: withoutSecrets(env, namesFromEnvFile(env)) };')] },
 ];
 
 /** Building a renderer: the worker's (the store's setting) and the start-up check's (byway's own test page), nothing else. */
@@ -156,8 +159,10 @@ const BUILD: Pin[] = [
     pattern: /\bplaywrightPages\b/,
     lines: [
       imported('packages/runner/src/index.ts'),
-      pages('export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer {'),
-      pages('const pages = playwrightPages({ osSandbox: () => osSandbox, host, ...(opts.launch ? { launch: opts.launch } : {}) });'),
+      imported('packages/runner/src/pages/check.ts'),
+      checkTs('const pages = playwrightPages({ osSandbox: () => osSandbox, host, ...(opts.launch ? { launch: opts.launch } : {}) });'),
+      renderTs('export function playwrightPages(opts: PlaywrightPagesOptions = {}): PageRenderer {'),
+      imported(PAGES),
       imported('packages/runner/src/worker.ts'),
       'packages/runner/src/worker.ts: const pages = opts.pages ?? playwrightPages({ osSandbox: storeOsSandbox(opts.store), lastCheck: storeLastCheck(opts.store) });',
     ],
@@ -166,8 +171,8 @@ const BUILD: Pin[] = [
     what: 'renderBrowsers: defined, and used only by playwrightPages',
     pattern: /\brenderBrowsers\b/,
     lines: [
-      imported(PAGES),
-      pages('const browsers = renderBrowsers((osSandbox) => launch({ osSandbox }), { timeoutMs: timeout, closeTimeoutMs: closeTimeout, ...(opts.osSandbox ? { osSandbox: opts.osSandbox } : {}) });'),
+      imported('packages/runner/src/pages/render.ts'),
+      renderTs('const browsers = renderBrowsers((osSandbox) => launch({ osSandbox }), { timeoutMs: timeout, closeTimeoutMs: closeTimeout, ...(opts.osSandbox ? { osSandbox: opts.osSandbox } : {}) });'),
       'packages/runner/src/render-browsers.ts: export function renderBrowsers<B extends KeptBrowser>(launch: (osSandbox: boolean) => Promise<B>, { timeoutMs, closeTimeoutMs, osSandbox, warn = (m) => console.warn(m) }: RenderBrowsersOptions): RenderBrowsers<B> {',
     ],
   },
@@ -176,7 +181,8 @@ const BUILD: Pin[] = [
     pattern: /\bcheckRenderer\b/,
     lines: [
       imported('packages/runner/src/index.ts'),
-      pages('export async function checkRenderer(setting: LaunchSetting, opts: RendererCheckOptions = {}): Promise<RendererCheck> {'),
+      checkTs('export async function checkRenderer(setting: LaunchSetting, opts: RendererCheckOptions = {}): Promise<RendererCheck> {'),
+      imported(PAGES),
       imported('scripts/serve.ts'),
       'scripts/serve.ts: const rendererChecking = checkRenderer({ osSandbox }, { progress: rendererProgress });',
     ],
@@ -186,7 +192,8 @@ const BUILD: Pin[] = [
     pattern: /\bstoreOsSandbox\b/,
     lines: [
       imported('packages/runner/src/index.ts'),
-      pages('export const storeOsSandbox ='),
+      renderTs('export const storeOsSandbox ='),
+      imported(PAGES),
       imported('packages/runner/src/worker.ts'),
       'packages/runner/src/worker.ts: const pages = opts.pages ?? playwrightPages({ osSandbox: storeOsSandbox(opts.store), lastCheck: storeLastCheck(opts.store) });',
     ],
@@ -195,45 +202,57 @@ const BUILD: Pin[] = [
 
 /**
  * Launching Chromium: launchChromium, the one stated launch, which only the renderer calls; Playwright loaded only in
- * pages.ts (the pin report names its packages and loads nothing), and no module loaded by a name not written out.
+ * pages.ts's files (the pin report names its packages and loads nothing), and no module loaded by a name not written out.
  */
 const LAUNCH: Pin[] = [
   {
     what: 'launchChromium: defined, and the renderer’s default launch (not exported from the package)',
     pattern: /\blaunchChromium\b/,
-    lines: [pages('const launch = opts.launch ?? launchChromium;'), pages('export async function launchChromium(setting: LaunchSetting): Promise<Browser> {')],
+    lines: [
+      launchTs('export async function launchChromium(setting: LaunchSetting): Promise<Browser> {'),
+      imported('packages/runner/src/pages/render.ts'),
+      renderTs('const launch = opts.launch ?? launchChromium;'),
+      imported(PAGES),
+    ],
   },
   {
     what: 'chromiumLaunchOptions: defined, and handed to Playwright only by launchChromium',
     pattern: /\bchromiumLaunchOptions\b/,
-    lines: [pages('export function chromiumLaunchOptions(setting: LaunchSetting, env: Env = process.env): LaunchOptions {'), pages('return await chromium.launch(chromiumLaunchOptions(setting));')],
+    lines: [
+      launchTs('export function chromiumLaunchOptions(setting: LaunchSetting, env: Env = process.env): LaunchOptions {'),
+      launchTs('return await chromium.launch(chromiumLaunchOptions(setting));'),
+      imported(PAGES),
+    ],
   },
   {
     what: 'the launch seam: tests only, passed on by the start-up check, and Playwright’s one launch',
     pattern: /\blaunch\??\s*:|\.launch\b/,
     lines: [
-      pages(".replace(/^browserType\\.launch:\\s*/, '')"),
-      pages('launch?: (setting: LaunchSetting) => Promise<Browser>;'),
-      pages('const launch = opts.launch ?? launchChromium;'),
-      pages('return await chromium.launch(chromiumLaunchOptions(setting));'),
-      pages('launch?: (setting: LaunchSetting) => Promise<Browser>;'),
-      pages('const pages = playwrightPages({ osSandbox: () => osSandbox, host, ...(opts.launch ? { launch: opts.launch } : {}) });'),
+      checkTs('launch?: (setting: LaunchSetting) => Promise<Browser>;'),
+      checkTs('const pages = playwrightPages({ osSandbox: () => osSandbox, host, ...(opts.launch ? { launch: opts.launch } : {}) });'),
+      launchTs(".replace(/^browserType\\.launch:\\s*/, '')"),
+      launchTs('return await chromium.launch(chromiumLaunchOptions(setting));'),
+      renderTs('launch?: (setting: LaunchSetting) => Promise<Browser>;'),
+      renderTs('const launch = opts.launch ?? launchChromium;'),
       'packages/runner/src/render-browsers.ts: export function renderBrowsers<B extends KeptBrowser>(launch: (osSandbox: boolean) => Promise<B>, { timeoutMs, closeTimeoutMs, osSandbox, warn = (m) => console.warn(m) }: RenderBrowsersOptions): RenderBrowsers<B> {',
     ],
   },
   {
     what: "Playwright's launch calls: the one in launchChromium",
     pattern: /\.(launch|launchPersistentContext|launchServer|connectOverCDP)\s*\(/,
-    lines: [pages('return await chromium.launch(chromiumLaunchOptions(setting));')],
+    lines: [launchTs('return await chromium.launch(chromiumLaunchOptions(setting));')],
   },
   {
-    what: 'Playwright, Puppeteer or chromium-bidi, named only by pages.ts and by the pin report, which launches nothing',
+    what: 'Playwright, Puppeteer or chromium-bidi, named only by pages.ts and the files in packages/runner/src/pages/, and by the pin report, which launches nothing',
     pattern: /['"`](@playwright\/[\w-]+|playwright(-core|-chromium)?|puppeteer[\w-]*|chromium-bidi)['"`/]/,
     lines: [
-      imported(PAGES),
-      pages("return onDisk((await import('playwright')).chromium);"),
-      pages("let chromium: typeof import('playwright').chromium | undefined;"),
-      pages("({ chromium } = await import('playwright'));"),
+      imported('packages/runner/src/pages/check.ts'),
+      imported('packages/runner/src/pages/failures.ts'),
+      imported('packages/runner/src/pages/launch.ts'),
+      launchTs("return onDisk((await import('playwright')).chromium);"),
+      launchTs("let chromium: typeof import('playwright').chromium | undefined;"),
+      launchTs("({ chromium } = await import('playwright'));"),
+      imported('packages/runner/src/pages/render.ts'),
       // The weekly CI report of the Playwright pin (ADR-0110) names the two packages to read their pinned versions from
       // package.json; it imports and launches nothing.
       "scripts/playwright-pin.ts: { file: 'packages/runner/package.json', name: 'playwright' },",
