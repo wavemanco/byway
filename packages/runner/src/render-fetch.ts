@@ -1,12 +1,12 @@
 /**
- * How the page renderer fetches what a rendered page loads from an allowlisted host (spec §3.2; pages.ts). Playwright's
+ * How the page renderer fetches what a rendered page loads from an allowlisted host (spec §3.2; pages/render.ts). Playwright's
  * own route.fetch reads a whole response into memory before handing it over, so a model-written page naming a large or
  * endless file on a CDN (they serve whatever a package holds) made the engine hold it all, bounded only by the render's
  * deadline. Here each hop is fetched with Node's fetch and its body is read as it streams, counted, and cut off at a cap:
  * a response over it is never handed to the page, and nothing more of it is read.
  *
  * Redirects are not followed here: each hop is returned to the caller, which admits the next URL by its own rule
- * (pages.ts fetchAdmitted), so the allowlist holds on every hop.
+ * (pages/render.ts fetchAdmitted), so the allowlist holds on every hop.
  */
 
 /**

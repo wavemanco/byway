@@ -1,7 +1,7 @@
 /** The one removal rule that placement and the verifier share (page-copy.ts says how the parts fit). */
 import { attributesOf, isHtmlSpace, noHtmlSpace } from '../html-tokens.ts';
 import { ALT_NAMED, type El, EMBEDDED, hasHook, hookOf, INLINE, isControl, isHook, isNameAttr, type PageDeck, RAW_KEPT, slotText, spanEnd, TABLE_TAGS, TEXT_BLOCKS } from './read.ts';
-import { type PageEdit } from './edit.ts';
+import type { PageEdit } from './edit.ts';
 
 // ---- removal: the one rule placement and the verifier share --------------------------------------------------------
 

@@ -194,7 +194,7 @@ describe('the CI workflow (ADR-0103)', () => {
   it('nowhere says the profile gives the namespaces to Chromium alone, that the rest of the machine stays restricted, that the sandbox off keeps the restriction whole, or that the profile covers every version', () => {
     // The ADRs quote them as what the checks found untrue: round 2's checks the first two (ADR-0105 and ADR-0103's later
     // note), round 3's checks and the check of a3d271f the others (ADR-0105, Evidence).
-    for (const file of [SCRIPT, '.github/workflows/verify.yml', 'README.md', 'docs/developers.md', 'apps/web/README.md', 'packages/runner/src/sandbox.ts', 'packages/runner/src/pages.ts', 'scripts/serve.ts', 'docs/backlog.md']) {
+    for (const file of [SCRIPT, '.github/workflows/verify.yml', 'README.md', 'docs/developers.md', 'apps/web/README.md', 'packages/runner/src/sandbox.ts', 'packages/runner/src/pages.ts', 'packages/runner/src/pages/check.ts', 'packages/runner/src/pages/contract.ts', 'packages/runner/src/pages/failures.ts', 'packages/runner/src/pages/launch.ts', 'packages/runner/src/pages/render.ts', 'packages/runner/src/pages/visitor.ts', 'scripts/serve.ts', 'docs/backlog.md']) {
       expect(read(file), file).not.toMatch(/and nothing else, create user namespaces|for nothing else; the rest|rest of the machine stays restricted|Chromium alone|only the Chromium there|restriction whole|every version in that folder|Chromium, any version/);
     }
   });

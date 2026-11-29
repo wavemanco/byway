@@ -9,7 +9,7 @@
  *
  * On Windows Chromium prints none of those words: a sandbox that cannot start ends it with no word of why. So a failure
  * with the sandbox on that names no cause, other than a Chromium that is not there (isChromiumMissing), is said with
- * the sandbox as one possible cause (maybeTheSandbox), and byway's start-up check tells the causes apart (pages.ts).
+ * the sandbox as one possible cause (maybeTheSandbox), and byway's start-up check tells the causes apart (pages/check.ts).
  *
  * Why, and the fix, per operating system: Windows (the sandbox is Chromium's normal mode there, so something on the
  * computer blocks it; the fix names the Chromium byway launches, Playwright's headless shell: headlessShell); Linux as

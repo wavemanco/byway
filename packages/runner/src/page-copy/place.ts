@@ -1,7 +1,7 @@
 /** Deterministic placement of the person's edit into the page (page-copy.ts says how the parts fit). */
 import { decodeText, escapeText, isHtmlSpace, noHtmlSpace, squashHtml } from '../html-tokens.ts';
 import { type PageDeck, readPageCopy, slotRaw, slotText, spanEnd, type Unit } from './read.ts';
-import { type PageEdit } from './edit.ts';
+import type { PageEdit } from './edit.ts';
 import { buttonEdge, closesFormatting, gapKept, lineOfSlots, opensFormatting, removalsFor, shownAfter, shownBefore, slotSpan, spaceBeside } from './removal.ts';
 import { ownGaps } from './verify.ts';
 

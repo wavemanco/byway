@@ -171,5 +171,5 @@ Logic on top of the contracts sits in view code:
   `createRequire` passed to another file and called there with a computed name, SQL that builds the table's or the
   column's name from pieces, say), a browser
   driver it does not list, a browser started as a program of its own, a file outside those it reads, or a change inside
-  the lines it pins, such as a retry without the sandbox in `pages.ts`; the renderer's own tests (`launch.test.ts`,
+  the lines it pins, such as a retry without the sandbox in `pages/launch.ts`, `pages/render.ts` or `pages/check.ts`; the renderer's own tests (`launch.test.ts`,
   `pages.test.ts`, `renderer-check.test.ts`) check that last one, and no test checks the others.

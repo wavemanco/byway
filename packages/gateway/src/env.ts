@@ -95,7 +95,7 @@ export interface EnvLoadReport {
  *
  * One map per process, not per copy of this module: it lives on globalThis under a registered symbol. A Windows start
  * from a current directory whose drive letter is lowercase loads this module twice (scripts/serve.ts imports the
- * gateway by path, `file:///c:/…`, and pages.ts through @byway/gateway, `file:///C:/…`), and a map of the module's own
+ * gateway by path, `file:///c:/…`, and pages/launch.ts through @byway/gateway, `file:///C:/…`), and a map of the module's own
  * left the renderer's copy knowing no names, so Chromium got the file's plain names (ADR-0100 item 6; B1).
  */
 const LISTED_BY_FILE = Symbol.for('byway.gateway.env-file-names');
