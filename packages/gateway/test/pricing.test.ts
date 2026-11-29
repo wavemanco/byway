@@ -196,16 +196,21 @@ describe('the price rows, as the providers documented them on 2026-10-18', () =>
   });
 
   it.each([
+    ['anthropic', 'claude-fable-5-2', tokens(8, 40, { cacheReadPerMTok: 0.2, cacheWritePerMTok: 10 })],
     ['anthropic', 'claude-fable-5-1', tokens(10, 50, { cacheReadPerMTok: 0.25, cacheWritePerMTok: 12.5 })],
     ['anthropic', 'claude-opus-5-5', tokens(4, 20, { cacheReadPerMTok: 0.2, cacheWritePerMTok: 5 })],
     ['anthropic', 'claude-sonnet-5-5', tokens(2, 10, { cacheReadPerMTok: 0.1, cacheWritePerMTok: 2.5 })],
     ['anthropic', 'claude-opus-5', tokens(5, 25, { cacheReadPerMTok: 0.5, cacheWritePerMTok: 6.25 })],
     ['anthropic', 'claude-opus-4-8', tokens(5, 25, { cacheReadPerMTok: 0.5, cacheWritePerMTok: 6.25 })],
+    ['openai', 'gpt-6.2-astra', tokens(8, 40, { cacheReadPerMTok: 0.4, cacheWritePerMTok: 10 })],
+    ['openai', 'gpt-6.2-sol', tokens(2, 10, { cacheReadPerMTok: 0.1, cacheWritePerMTok: 2.5 })],
     ['openai', 'gpt-6-astra', tokens(10, 50, { cacheReadPerMTok: 1, cacheWritePerMTok: 12.5 })],
     ['openai', 'gpt-6.1-sol', tokens(2, 10, { cacheReadPerMTok: 0.1, cacheWritePerMTok: 2.5 })],
     ['openai', 'gpt-6-luna', tokens(0.1, 0.5, { cacheReadPerMTok: 0.01, cacheWritePerMTok: 0.125 })],
     ['openai', 'gpt-image-2.5-flare', tokens(5, 30)],
     ['openai', 'gpt-image-2.5-sunburst', tokens(5, 30)],
+    ['openai', 'gpt-image-2.6-flare', tokens(5, 30)],
+    ['openai', 'gpt-image-2.6-sunburst', tokens(5, 30)],
     ['google', 'gemini-3.1-pro-preview', tokens(2, 12, { cacheReadPerMTok: 0.2 })],
     ['google', 'gemini-3.8-flash', tokens(0.75, 3.75, { cacheReadPerMTok: 0.075 })],
     ['google', 'gemini-nano-banana-2.1', { ...tokens(1.5, 7.5), perImageUsd: 0.0336 }],
@@ -222,7 +227,7 @@ describe('the price rows, as the providers documented them on 2026-10-18', () =>
 
   it('covers every row a provider charges for', () => {
     const paid = PRICES.filter((r) => r.provider !== 'mock' && r.from === undefined).map((r) => `${r.provider} ${r.model}`);
-    expect(paid).toHaveLength(19);
+    expect(paid).toHaveLength(24);
   });
 });
 
@@ -240,8 +245,8 @@ describe('the day prices were last checked (PRICES_CHECKED)', () => {
   const paid = PRICES.filter((r) => r.provider !== 'mock');
   const days = (text: string) => [...text.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)].map((m) => m[1]!);
 
-  it('is a real day, the last full re-read: 2026-11-28', () => {
-    expect(PRICES_CHECKED).toBe('2026-11-28');
+  it('is a real day, the last full re-read: 2026-11-29', () => {
+    expect(PRICES_CHECKED).toBe('2026-11-29');
     expect(new Date(`${PRICES_CHECKED}T00:00:00Z`).toISOString().slice(0, 10)).toBe(PRICES_CHECKED);
   });
 
@@ -314,6 +319,8 @@ describe('long-context tiers: each call is priced at the tier its prompt falls i
   const usd = (tokens: number, perMTok: number) => (tokens * perMTok) / 1_000_000;
 
   it.each([
+    ['openai', 'gpt-6.2-astra', 272_000, [8, 40], [16, 60]],
+    ['openai', 'gpt-6.2-sol', 272_000, [2, 10], [4, 15]],
     ['openai', 'gpt-6-astra', 272_000, [10, 50], [20, 75]],
     ['openai', 'gpt-6.1-sol', 272_000, [2, 10], [4, 15]],
     ['openai', 'gpt-6-luna', 272_000, [0.1, 0.5], [0.2, 0.75]],
@@ -325,6 +332,8 @@ describe('long-context tiers: each call is priced at the tier its prompt falls i
   });
 
   it("records the tiers as the pages give them: OpenAI's cached input and 30-minute writes too, where the short row records them", () => {
+    expect(at('openai', 'gpt-6.2-astra').longContext).toEqual({ aboveInputTokens: 272_000, inputPerMTok: 16, outputPerMTok: 60, cacheReadPerMTok: 0.8, cacheWritePerMTok: 20 });
+    expect(at('openai', 'gpt-6.2-sol').longContext).toEqual({ aboveInputTokens: 272_000, inputPerMTok: 4, outputPerMTok: 15, cacheReadPerMTok: 0.2, cacheWritePerMTok: 5 });
     expect(at('openai', 'gpt-6-astra').longContext).toEqual({ aboveInputTokens: 272_000, inputPerMTok: 20, outputPerMTok: 75, cacheReadPerMTok: 2, cacheWritePerMTok: 25 });
     expect(at('openai', 'gpt-6.1-sol').longContext).toEqual({ aboveInputTokens: 272_000, inputPerMTok: 4, outputPerMTok: 15, cacheReadPerMTok: 0.2, cacheWritePerMTok: 5 });
     expect(at('openai', 'gpt-6-luna').longContext).toEqual({ aboveInputTokens: 272_000, inputPerMTok: 0.2, outputPerMTok: 0.75, cacheReadPerMTok: 0.02, cacheWritePerMTok: 0.25 });
@@ -352,7 +361,7 @@ describe('long-context tiers: each call is priced at the tier its prompt falls i
 
   it('gives no other row a tier: Claude models (direct and through OpenRouter) bill a 900k-token prompt at the per-token rate of a 9k one, and so do Gemini 3.8 Flash and the image and video models', () => {
     const tiered = PRICES.filter((r) => r.longContext !== undefined).map((r) => `${r.provider} ${r.model}`);
-    expect(tiered).toEqual(['openai gpt-6-astra', 'openai gpt-6.1-sol', 'openai gpt-6-luna', 'google gemini-3.1-pro-preview']);
+    expect(tiered).toEqual(['openai gpt-6.2-astra', 'openai gpt-6.2-sol', 'openai gpt-6-astra', 'openai gpt-6.1-sol', 'openai gpt-6-luna', 'google gemini-3.1-pro-preview']);
     for (const row of PRICES.filter((r) => r.longContext === undefined)) {
       const small = tokenCost(row, { inputTokens: 9_000, outputTokens: 0 });
       const large = tokenCost(row, { inputTokens: 900_000, outputTokens: 0 });
@@ -381,9 +390,10 @@ describe('the gateway reserves and settles a very large prompt at its long-conte
 
   it('reserves an OpenAI call whose estimated prompt is 272,000 tokens at the short rates, and one of 272,001 at the long rates', async () => {
     const openai = fakeOpenAI();
-    // 815,976 characters are 271,992 tokens and 815,977 are 271,993, plus 8 for the message.
-    expect(await reservedAt({ profileId: 'openai', tier: 'big', messages: brief(815_976) }, { openai: openai.client })).toBeCloseTo(usd(272_000, 10) + usd(1000, 50), 6);
-    expect(await reservedAt({ profileId: 'openai', tier: 'big', messages: brief(815_977) }, { openai: openai.client })).toBeCloseTo(usd(272_001, 20) + usd(1000, 75), 6);
+    // 815,976 characters are 271,992 tokens and 815,977 are 271,993, plus 8 for the message; the OpenAI profile's big
+    // tier is gpt-6.2-astra, $8 / $40 short and $16 / $60 long.
+    expect(await reservedAt({ profileId: 'openai', tier: 'big', messages: brief(815_976) }, { openai: openai.client })).toBeCloseTo(usd(272_000, 8) + usd(1000, 40), 6);
+    expect(await reservedAt({ profileId: 'openai', tier: 'big', messages: brief(815_977) }, { openai: openai.client })).toBeCloseTo(usd(272_001, 16) + usd(1000, 60), 6);
     expect(openai.calls).toHaveLength(0);
   });
 

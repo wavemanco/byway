@@ -22,7 +22,7 @@ describe('profiles', () => {
       mid: { provider: 'anthropic', model: 'claude-sonnet-5-5' },
     });
     expect(byId('best').tiers).toEqual({
-      big: { provider: 'anthropic', model: 'claude-fable-5-1' },
+      big: { provider: 'anthropic', model: 'claude-fable-5-2' },
       mid: { provider: 'anthropic', model: 'claude-opus-5-5' },
     });
   });

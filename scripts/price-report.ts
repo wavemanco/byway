@@ -147,7 +147,7 @@ export function pricePages(now: Date): PricePage[] {
       url: 'https://platform.claude.com/docs/en/about-claude/pricing.md',
       form: 'markdown',
       rows: rowsOf('anthropic', now),
-      names: { 'claude-fable-5-1': 'Claude Fable 5.1', 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-opus-5': 'Claude Opus 5', 'claude-opus-4-8': 'Claude Opus 4.8' },
+      names: { 'claude-fable-5-2': 'Claude Fable 5.2', 'claude-fable-5-1': 'Claude Fable 5.1', 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-opus-5': 'Claude Opus 5', 'claude-opus-4-8': 'Claude Opus 4.8' },
       // Whole, with its list of exceptions: a model added to it would no longer be priced the same at every length.
       sentences: ['Claude 4.6 and later models (except Claude Haiku 5.5) and Claude Mythos Preview include the full 1M token context window at standard pricing'],
       byLength: '(for prompts',

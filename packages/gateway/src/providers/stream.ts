@@ -13,7 +13,7 @@ import { DEFAULT_WAIT_MINUTES, minutesMs } from '../waits.ts';
  * their own request timeout (DEFAULT_TIMEOUT, ten minutes, in openai 7.28.0 and @anthropic-ai/sdk 0.131.0) once the
  * response headers arrive, so without this bound a stream that stalls after its 200 keeps its connection open after its
  * step is given up.
- * - Anthropic: byway asks Claude Opus 5.5, Sonnet 5.5 and Fable 5.1 for a summary of their thinking (`thinking.display`
+ * - Anthropic: byway asks Claude Opus 5.5, Sonnet 5.5 and Fable 5.2 for a summary of their thinking (`thinking.display`
  *   "summarized"), so a model that is thinking sends events and the wait measures true silence. Their default,
  *   "omitted", streams no thinking text: the server skips the thinking and sends only its signature (Anthropic's public
  *   thinking page, https://platform.claude.com/docs/en/build-with-claude/thinking, read 2026-10-22). A stream may carry

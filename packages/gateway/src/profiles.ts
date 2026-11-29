@@ -9,19 +9,23 @@ const ref = (provider: ProviderId, model: string): ModelRef => ({ provider, mode
 /**
  * Model profiles: data, chosen per run (judgment uses the big tier, execution the mid tier: default rule 5).
  * Every model id was checked against its provider's documentation on 2026-10-07, again on 2026-10-18 before the
- * first live run, on 2026-11-16 in the price re-read, and on 2026-11-28 in the next, when every id below was still listed:
- * - Anthropic: platform.claude.com/docs/en/about-claude/models/overview (claude-fable-5-1, claude-opus-5-5, claude-sonnet-5-5;
- *   each a current model, retired not sooner than September 2027; on 2026-11-16 the model-deprecations page lists all
- *   three as Active, retiring not sooner than 2027-09-01, 09-22 and 09-28, and the overview leads with Claude Fable 5.2).
- * - OpenAI: developers.openai.com/api/docs/models (gpt-6-astra, gpt-6.1-sol, gpt-image-2.5-flare, gpt-image-2.5-sunburst;
- *   on 2026-11-16 all four listed with no deprecation date, beside the newer gpt-image-2.6-flare and -sunburst; on
- *   2026-11-28 each still has its model page and is on no deprecation list, while the models page leads with the newer
- *   gpt-6.2-astra and gpt-6.2-sol).
+ * first live run, on 2026-11-16 in the price re-read, on 2026-11-28 in the next, and on 2026-11-29, when the profiles
+ * moved to the newer models below at the owner's "All four, now (Recommended)" (backlog row B-192) and every id below was
+ * listed:
+ * - Anthropic: platform.claude.com/docs/en/about-claude/models/overview (claude-fable-5-2, claude-opus-5-5, claude-sonnet-5-5;
+ *   each a current model; on 2026-11-29 the model-deprecations page lists all three as Active, retiring not sooner than
+ *   2027-11-09, 2027-09-22 and 2027-09-28). Claude Fable 5.2 takes the Best profile's big tier from Claude Fable 5.1
+ *   (Active, not sooner than 2027-09-01), with the same request surface: thinking always on, no sampling parameters.
+ * - OpenAI: developers.openai.com/api/docs/models (gpt-6.2-astra, gpt-6.2-sol, gpt-image-2.6-flare,
+ *   gpt-image-2.6-sunburst; on 2026-11-29 all four listed, and none named on developers.openai.com/api/docs/deprecations
+ *   except as the image models' recommended replacements). They take the places of gpt-6-astra, gpt-6.1-sol,
+ *   gpt-image-2.5-flare and gpt-image-2.5-sunburst, whose models page that day lists the 2.5 image models but not
+ *   gpt-6-astra or gpt-6.1-sol.
  * - Google: ai.google.dev/gemini-api/docs/models (page dated 2026-10-13) and ai.google.dev/gemini-api/docs/deprecations
  *   (2026-10-12): gemini-3.8-flash and gemini-nano-banana-2.1 are stable; gemini-3.1-pro-preview is still a preview
  *   (listed without a status), and no shutdown date is announced for any of the three. On 2026-11-16 the deprecations
  *   page, moved to aistudio.google.com/docs/deprecations, still says "No shutdown date announced" for each, and on
- *   2026-11-28 too. Anthropic's model-deprecations page lists its three as Active on 2026-11-28, with the same dates.
+ *   2026-11-28 and 2026-11-29 too.
  * - OpenRouter: openrouter.ai/api/v1/models (anthropic/claude-opus-5.5, anthropic/claude-sonnet-5.5).
  * - fal.ai: fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video and fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video
  *   (also listed in @fal-ai/client 1.10.1's endpoint types).
@@ -30,7 +34,7 @@ const ref = (provider: ProviderId, model: string): ModelRef => ({ provider, mode
  * another family than the one that wrote the work, so it does not prefer its own family's writing). The runner uses it
  * when ProfileStatus.otherFamily says its key is present, and otherwise runs the same family in a fresh session and
  * says so. Every non-Anthropic judging call is recorded in the exposure register (exposure.ts, CR12), so the choice
- * matters for the studies: the Claude profiles use GPT-6 Astra, not the GPT Sol line or Gemini 3.1 Pro, which Study 1
+ * matters for the studies: the Claude profiles use GPT-6.2 Astra (the Astra line), not the GPT Sol line or Gemini 3.1 Pro, which Study 1
  * plans as held-out judges (ADR-0036; exposure is counted by model line and role, ADR-0061 D22). The OpenAI and Google
  * profiles use Claude Opus 5.5. The OpenRouter profile has none: it exists for people with only an OpenRouter key, and
  * its pins allow Anthropic upstreams only.
@@ -45,24 +49,24 @@ export const PROFILES: readonly ModelProfile[] = [
     // C5 relay links: Kling 2.5 Turbo Pro image-to-video at $0.07 per second; needs a fal.ai key.
     video: ref('fal', 'fal-ai/kling-video/v2.5-turbo/pro/image-to-video'),
     // Needs an OpenAI key.
-    otherFamily: ref('openai', 'gpt-6-astra'),
+    otherFamily: ref('openai', 'gpt-6.2-astra'),
   },
   {
     id: 'best',
-    label: 'Best: Claude Fable 5.1 judges, Claude Opus 5.5 builds',
-    tiers: { big: ref('anthropic', 'claude-fable-5-1'), mid: ref('anthropic', 'claude-opus-5-5') },
+    label: 'Best: Claude Fable 5.2 judges, Claude Opus 5.5 builds',
+    tiers: { big: ref('anthropic', 'claude-fable-5-2'), mid: ref('anthropic', 'claude-opus-5-5') },
     // OpenAI's "most capable model for image generation and editing"; needs an OpenAI key.
-    image: ref('openai', 'gpt-image-2.5-sunburst'),
+    image: ref('openai', 'gpt-image-2.6-sunburst'),
     // C5 relay links: Kling 3 Pro image-to-video (3–15 s clips, audio off) at $0.112 per second; needs a fal.ai key.
     video: ref('fal', 'fal-ai/kling-video/v3/pro/image-to-video'),
     // Needs an OpenAI key.
-    otherFamily: ref('openai', 'gpt-6-astra'),
+    otherFamily: ref('openai', 'gpt-6.2-astra'),
   },
   {
     id: 'openai',
-    label: 'OpenAI: GPT-6 Astra judges, GPT-6.1 Sol builds',
-    tiers: { big: ref('openai', 'gpt-6-astra'), mid: ref('openai', 'gpt-6.1-sol') },
-    image: ref('openai', 'gpt-image-2.5-flare'),
+    label: 'OpenAI: GPT-6.2 Astra judges, GPT-6.2 Sol builds',
+    tiers: { big: ref('openai', 'gpt-6.2-astra'), mid: ref('openai', 'gpt-6.2-sol') },
+    image: ref('openai', 'gpt-image-2.6-flare'),
     // Needs an Anthropic key.
     otherFamily: ref('anthropic', 'claude-opus-5-5'),
   },

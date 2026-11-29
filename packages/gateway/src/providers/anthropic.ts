@@ -70,7 +70,7 @@ export interface AnthropicAdapterOptions {
 
 /**
  * Build Messages API params. No temperature, top_p or top_k: Claude 4.7+ models reject non-default sampling
- * parameters. Thinking is adaptive, as Claude Opus 5.5, Sonnet 5.5 and Fable 5.1 think by default (they reject a
+ * parameters. Thinking is adaptive, as Claude Opus 5.5, Sonnet 5.5 and Fable 5.2 think by default (they reject a
  * disabled or budgeted config), with its display "summarized": the default, "omitted", streams only pings while the
  * model thinks, so a long think would read as silence and be cut off at the model's wait (StreamIdle), then sent again
  * and paid twice (StreamIdle's comment in stream.ts says why only pings arrive). The owner chose it on 2026-10-22,

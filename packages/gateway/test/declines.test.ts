@@ -193,13 +193,13 @@ describe('a decline gets one retry on the same model, then a plain failure (ADR-
   });
 
   it('OpenAI, Google and OpenRouter completions: the same rule, on the same model', async () => {
-    const openai = fakeOpenAI([{ model: 'gpt-6-astra', choices: [{ finish_reason: 'stop', message: { content: null, refusal: 'I cannot help with that.' } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }]);
+    const openai = fakeOpenAI([{ model: 'gpt-6.2-astra', choices: [{ finish_reason: 'stop', message: { content: null, refusal: 'I cannot help with that.' } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }]);
     const google = fakeGoogle([{ modelVersion: 'gemini-3.1-pro-preview', candidates: [{ finishReason: 'SAFETY', content: { parts: [] } }], usageMetadata: { promptTokenCount: 100 } }]);
     const openrouter = fakeOpenAI([{ model: 'anthropic/claude-opus-5.5', choices: [{ finish_reason: 'content_filter', message: { content: '' } }], usage: { prompt_tokens: 100, completion_tokens: 0, cost: 0.0004 } }]);
     const g = gateway({ clients: { openai: openai.client, google: google.client, openrouter: openrouter.client } });
     const a = await g.complete(req({ profileId: 'openai' }));
-    expect(a.declined).toMatchObject({ provider: 'openai', model: 'gpt-6-astra', reason: 'I cannot help with that.', retry: 'answered' });
-    expect(openai.calls.map((c) => c.model)).toEqual(['gpt-6-astra', 'gpt-6-astra']);
+    expect(a.declined).toMatchObject({ provider: 'openai', model: 'gpt-6.2-astra', reason: 'I cannot help with that.', retry: 'answered' });
+    expect(openai.calls.map((c) => c.model)).toEqual(['gpt-6.2-astra', 'gpt-6.2-astra']);
     const b = await g.complete(req({ profileId: 'google' }));
     expect(b.declined).toMatchObject({ provider: 'google', model: 'gemini-3.1-pro-preview', reason: 'SAFETY', retry: 'answered' });
     expect(google.calls.map((c) => c.model)).toEqual(['gemini-3.1-pro-preview', 'gemini-3.1-pro-preview']);
@@ -236,12 +236,12 @@ describe('a decline gets one retry on the same model, then a plain failure (ADR-
     expect(a.declined).toMatchObject({ provider: 'google', kind: 'image', reason: 'IMAGE_SAFETY', retry: 'answered' });
     expect(google.calls).toHaveLength(2);
     const b = await g.image(imageReq({ profileId: 'best' }));
-    expect(b.declined).toMatchObject({ provider: 'openai', model: 'gpt-image-2.5-sunburst', kind: 'image', reason: 'moderation_blocked', retry: 'answered', costUsd: 0 });
+    expect(b.declined).toMatchObject({ provider: 'openai', model: 'gpt-image-2.6-sunburst', kind: 'image', reason: 'moderation_blocked', retry: 'answered', costUsd: 0 });
     expect(openai.calls).toHaveLength(2);
     // Each attempt is worded from its own cost: the block, recorded at no cost, is not called billed.
     expect(b.costUsd).toBeGreaterThan(0);
     expect(declineStory(b.declined!)).toBe(
-      `OpenAI’s model gpt-image-2.5-sunburst declined this image (reason given: moderation_blocked). byway asked it once more, and it answered. The retry was billed: ${usd(b.costUsd)}; byway recorded no cost for the declined attempt.`,
+      `OpenAI’s model gpt-image-2.6-sunburst declined this image (reason given: moderation_blocked). byway asked it once more, and it answered. The retry was billed: ${usd(b.costUsd)}; byway recorded no cost for the declined attempt.`,
     );
     const lines = ledgerLines();
     expect(lines.map((e) => [e.provider, e.kind, e.declined !== undefined, e.retryOf !== undefined])).toEqual([

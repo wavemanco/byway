@@ -561,13 +561,13 @@ describe('the demo mock is cut off like a stream', () => {
 
 /** Chunks as OpenAI sends them with include_usage: content deltas, a finishing chunk, then usage with no choices. */
 const openaiChunks = (over: { usage?: ChatChunkLike['usage'] | null; finish?: string; refusal?: string } = {}): ChatChunkLike[] => [
-  { id: 'c1', model: 'gpt-6-astra-2026-09-01', choices: [{ index: 0, delta: { content: 'Choice' }, finish_reason: null }] },
-  { id: 'c1', model: 'gpt-6-astra-2026-09-01', choices: [{ index: 0, delta: { content: ': A' }, finish_reason: null }] },
-  ...(over.refusal ? [{ id: 'c1', model: 'gpt-6-astra-2026-09-01', choices: [{ index: 0, delta: { refusal: over.refusal }, finish_reason: null }] }] : []),
-  { id: 'c1', model: 'gpt-6-astra-2026-09-01', choices: [{ index: 0, delta: {}, finish_reason: over.finish ?? 'stop' }] },
+  { id: 'c1', model: 'gpt-6.2-astra-2026-09-01', choices: [{ index: 0, delta: { content: 'Choice' }, finish_reason: null }] },
+  { id: 'c1', model: 'gpt-6.2-astra-2026-09-01', choices: [{ index: 0, delta: { content: ': A' }, finish_reason: null }] },
+  ...(over.refusal ? [{ id: 'c1', model: 'gpt-6.2-astra-2026-09-01', choices: [{ index: 0, delta: { refusal: over.refusal }, finish_reason: null }] }] : []),
+  { id: 'c1', model: 'gpt-6.2-astra-2026-09-01', choices: [{ index: 0, delta: {}, finish_reason: over.finish ?? 'stop' }] },
   ...(over.usage === null
     ? []
-    : [{ id: 'c1', model: 'gpt-6-astra-2026-09-01', choices: [], usage: over.usage ?? { prompt_tokens: 2000, completion_tokens: 300, prompt_tokens_details: { cached_tokens: 500, cache_write_tokens: 1000 } } }]),
+    : [{ id: 'c1', model: 'gpt-6.2-astra-2026-09-01', choices: [], usage: over.usage ?? { prompt_tokens: 2000, completion_tokens: 300, prompt_tokens_details: { cached_tokens: 500, cache_write_tokens: 1000 } } }]),
 ];
 
 /** Chunks as OpenRouter sends them: `provider` on each, and usage with `cost` on a last chunk that repeats the finish. */
@@ -621,13 +621,13 @@ describe('a streamed chat answer, read as a whole one', () => {
     const chat = chatClient(() => streamOf(openaiChunks()));
     const g = gateway({ clients: { openai: chat.client } });
     const res = await g.complete(ask({ profileId: 'openai' }));
-    expect(chat.bodies[0]).toMatchObject({ model: 'gpt-6-astra', stream: true, stream_options: { include_usage: true } });
+    expect(chat.bodies[0]).toMatchObject({ model: 'gpt-6.2-astra', stream: true, stream_options: { include_usage: true } });
     expect(res.text).toBe('Choice: A');
     expect(res.usage).toEqual({ inputTokens: 2000, outputTokens: 300 });
-    expect(res.servedModel).toBe('gpt-6-astra-2026-09-01');
-    // At gpt-6-astra's rates (prices.ts): 500 cached reads at $1, 1,000 cache writes at $12.50, the other 500 inputs at
-    // $10, and 300 outputs at $50, per million (ADR-0109's cache-write rates).
-    expect(res.costUsd).toBeCloseTo((500 * 1 + 1000 * 12.5 + 500 * 10 + 300 * 50) / 1e6, 10);
+    expect(res.servedModel).toBe('gpt-6.2-astra-2026-09-01');
+    // At gpt-6.2-astra's rates (prices.ts): 500 cached reads at $0.40, 1,000 cache writes at $10, the other 500 inputs at
+    // $8, and 300 outputs at $40, per million (ADR-0109's cache-write rates).
+    expect(res.costUsd).toBeCloseTo((500 * 0.4 + 1000 * 10 + 500 * 8 + 300 * 40) / 1e6, 10);
     expect(ledger()[0]).not.toHaveProperty('priceBasis');
   });
 
@@ -656,9 +656,9 @@ describe('a streamed chat answer, read as a whole one', () => {
     const g = gateway({ clients: { openai: chat.client } });
     const res = await g.complete(ask({ profileId: 'openai' }));
     expect(res.text).toBe('Choice: A');
-    // The planning figures: the estimated input, and the whole output allowance (1,000 tokens at $50 per million).
+    // The planning figures: the estimated input, and the whole output allowance (1,000 tokens at $40 per million).
     expect(res.usage.outputTokens).toBe(1000);
-    expect(res.costUsd).toBeGreaterThanOrEqual(0.05);
+    expect(res.costUsd).toBeGreaterThanOrEqual(0.04);
     expect(ledger()[0]).toMatchObject({ priceBasis: 'assumed' });
   });
 
@@ -743,7 +743,7 @@ describe('a stop cuts off a streamed OpenAI or OpenRouter call', () => {
 
   // ADR-0111 item 4: an answer that arrives as the stop comes is settled at its true cost, not counted as cut off.
   it.each([
-    ['openai', openaiChunks, (500 * 1 + 1000 * 12.5 + 500 * 10 + 300 * 50) / 1e6],
+    ['openai', openaiChunks, (500 * 0.4 + 1000 * 10 + 500 * 8 + 300 * 40) / 1e6],
     ['openrouter', openrouterChunks, 0.0213],
   ] as const)('%s: an answer whose every chunk came before the stop closed its stream is settled at its true cost', async (provider, chunks, costUsd) => {
     const { stop, operation } = caller();
@@ -771,7 +771,7 @@ describe('a stop cuts off a streamed OpenAI or OpenRouter call', () => {
   });
 
   it.each([
-    ['openai', openaiChunks, (500 * 1 + 1000 * 12.5 + 500 * 10 + 300 * 50) / 1e6],
+    ['openai', openaiChunks, (500 * 0.4 + 1000 * 10 + 500 * 8 + 300 * 40) / 1e6],
     ['openrouter', openrouterChunks, 0.0213],
   ] as const)('%s: a stream that throws on its stop after its finishing chunk is settled too, since its answer arrived', async (provider, chunks, costUsd) => {
     const { stop, operation } = caller();
@@ -891,7 +891,7 @@ describe('a streamed call that stalls (CC-2)', () => {
   });
 
   it.each([
-    ['openai', openaiChunks, (500 * 1 + 1000 * 12.5 + 500 * 10 + 300 * 50) / 1e6],
+    ['openai', openaiChunks, (500 * 0.4 + 1000 * 10 + 500 * 8 + 300 * 40) / 1e6],
     ['openrouter', openrouterChunks, 0.0213],
   ] as const)('%s: a stream that stalls is closed and sent once more, with that attempt retained, and the second answer settled', async (provider, chunks, costUsd) => {
     const s = starts();
@@ -1037,7 +1037,7 @@ describe('a streamed call that stalls (CC-2)', () => {
   }
 
   const PROFILE_OF = { anthropic: 'balanced', openai: 'openai', openrouter: 'openrouter' } as const;
-  const BIG_MODEL = { anthropic: 'claude-opus-5-5', openai: 'gpt-6-astra', openrouter: 'anthropic/claude-opus-5.5' } as const;
+  const BIG_MODEL = { anthropic: 'claude-opus-5-5', openai: 'gpt-6.2-astra', openrouter: 'anthropic/claude-opus-5.5' } as const;
 
   /**
    * Drives a call of `provider` whose streams stall, to the end: closed at `minutes` and not a moment before, sent once
@@ -1099,7 +1099,7 @@ describe('a streamed call that stalls (CC-2)', () => {
   it('a call whose operation still carries a step’s own limit (a 24-hour step) stalls at its model’s wait, not the step’s', async () => {
     const stepLimitMs = 24 * 60 * 60_000;
     await stallsAt('anthropic', 15, {}, { operation: { ...caller().operation, stepLimitMs } as unknown as CompletionRequest['operation'] });
-    await stallsAt('openai', 30, { caps: waitsOf({ 'openai/gpt-6-astra': 30 }).caps }, { operation: { ...caller('run-1/step/complete/def/1').operation, stepLimitMs } as unknown as CompletionRequest['operation'] });
+    await stallsAt('openai', 30, { caps: waitsOf({ 'openai/gpt-6.2-astra': 30 }).caps }, { operation: { ...caller('run-1/step/complete/def/1').operation, stepLimitMs } as unknown as CompletionRequest['operation'] });
   });
 
   it('a call whose operation carries a wait (a relay step’s reading) waits that, and does not read Settings', async () => {
@@ -1125,9 +1125,9 @@ describe('a streamed call that stalls (CC-2)', () => {
   });
 
   it('the other-family critic’s call waits its own model’s wait, read for that model', async () => {
-    const waits = waitsOf({ 'openai/gpt-6-astra': 45, 'anthropic/claude-opus-5-5': 15 });
-    await stallsAt('openai', 45, { caps: waits.caps }, { profileId: 'balanced', model: { provider: 'openai', model: 'gpt-6-astra' } });
-    expect(waits.asked).toEqual([{ workspaceId: 'ws', ref: 'openai/gpt-6-astra' }]);
+    const waits = waitsOf({ 'openai/gpt-6.2-astra': 45, 'anthropic/claude-opus-5-5': 15 });
+    await stallsAt('openai', 45, { caps: waits.caps }, { profileId: 'balanced', model: { provider: 'openai', model: 'gpt-6.2-astra' } });
+    expect(waits.asked).toEqual([{ workspaceId: 'ws', ref: 'openai/gpt-6.2-astra' }]);
   });
 
   it.each([5, 20, 75, 0, Number.NaN])('a choice a text model’s kind does not offer (%s minutes) is not used: the call waits the default', async (minutes) => {

@@ -177,7 +177,7 @@ describe('estimate: the structure of a recipe times the profile prices', () => {
   });
 
   it("prices a different-family critic at the other family's model when its key is set up (C3), else at the profile's own", () => {
-    // C3's critic has family 'other': with an OpenAI key, balanced runs it on GPT-6 Astra ($10/$50 per MTok), dearer
+    // C3's critic has family 'other': with an OpenAI key, balanced runs it on GPT-6.2 Astra ($8/$40 per MTok), dearer
     // than Claude Opus 5.5 ($4/$20); without one, a fresh session of the same family reviews, at Opus prices.
     const OPENAI = { OPENAI_API_KEY: 'sk-test-not-a-real-key-000000000' };
     const same = keyed({ ...ANTHROPIC }).estimate(c3, 'balanced');

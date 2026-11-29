@@ -183,7 +183,7 @@ type Kind = 'google text' | 'google image' | 'openai image';
 const MODEL: Record<Kind, { ref: string; name: string }> = {
   'google text': { ref: 'google/gemini-3.8-flash', name: 'Google’s model gemini-3.8-flash' },
   'google image': { ref: 'google/gemini-nano-banana-2.1', name: 'Google’s model gemini-nano-banana-2.1' },
-  'openai image': { ref: 'openai/gpt-image-2.5-flare', name: 'OpenAI’s model gpt-image-2.5-flare' },
+  'openai image': { ref: 'openai/gpt-image-2.6-flare', name: 'OpenAI’s model gpt-image-2.6-flare' },
 };
 
 /** A call of `kind` whose provider never answers, on a gateway with `over`: its sends, and the call's outcome. */

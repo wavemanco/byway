@@ -93,10 +93,17 @@ export interface LongContextTier {
 // Standard row, the first entry naming it, still gives these figures. Every model the profiles name is still offered
 // (profiles.ts). Two newer OpenAI models no profile uses are on the pages: gpt-6.2-astra, at $8 / $40 against
 // gpt-6-astra's $10 / $50, and gpt-6.2-sol, at gpt-6.1-sol's $2 / $10 (backlog row B-192). PRICES_CHECKED is that day.
-const ANTHROPIC = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28';
-const OPENAI = 'developers.openai.com/api/docs/pricing, read 2026-10-18, 2026-10-21, 2026-10-22, 2026-11-16 and 2026-11-28';
-const GOOGLE = 'ai.google.dev/gemini-api/docs/pricing (page dated 2026-10-16), read 2026-10-18, 2026-10-21 (page dated 2026-10-19), 2026-10-22 (page dated 2026-10-22), 2026-11-16 (moved to aistudio.google.com/docs/pricing) and 2026-11-28';
-const OPENROUTER = 'openrouter.ai/api/v1/models (pricing.prompt / pricing.completion), read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28';
+//
+// Every row was read again on 2026-11-29, when the profiles moved to the newer models at the owner's "All four, now
+// (Recommended)" (backlog row B-192): every figure the rows record matched its page (scripts/price-report.ts, and each
+// page read in full), and the rows of claude-fable-5-2, gpt-6.2-astra, gpt-6.2-sol, gpt-image-2.6-flare and
+// gpt-image-2.6-sunburst were added from their pages that day. The models they replace in the profiles keep their rows:
+// each is still offered, and a run started on one before the move is still priced at its own row. PRICES_CHECKED is
+// that day.
+const ANTHROPIC = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-10-18, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29';
+const OPENAI = 'developers.openai.com/api/docs/pricing, read 2026-10-18, 2026-10-21, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29';
+const GOOGLE = 'ai.google.dev/gemini-api/docs/pricing (page dated 2026-10-16), read 2026-10-18, 2026-10-21 (page dated 2026-10-19), 2026-10-22 (page dated 2026-10-22), 2026-11-16 (moved to aistudio.google.com/docs/pricing), 2026-11-28 and 2026-11-29';
+const OPENROUTER = 'openrouter.ai/api/v1/models (pricing.prompt / pricing.completion), read 2026-10-18, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29';
 
 /**
  * The day byway's prices were last checked: the last day every row a provider charges for was read against its page
@@ -110,7 +117,7 @@ const OPENROUTER = 'openrouter.ai/api/v1/models (pricing.prompt / pricing.comple
  * agent's or a person's (AGENTS.md). pricing.test.ts holds every paid row's source to name this day, and no source to
  * name a later one.
  */
-export const PRICES_CHECKED = '2026-11-28';
+export const PRICES_CHECKED = '2026-11-29';
 
 export const PRICES: readonly PriceRow[] = [
   // Anthropic, first-party API, global routing (no inference_geo multiplier). No row has a long-context tier: the page's
@@ -118,7 +125,11 @@ export const PRICES: readonly PriceRow[] = [
   // the full 1M token context window at standard pricing. (A 900k-token request is billed at the same per-token rate as
   // a 9k-token request.)", which covers every model below (read 2026-10-22). Claude Haiku 5.5, priced higher for prompts
   // over 100,000 tokens, has no row: no profile uses it. OpenRouter's rows for Claude follow (below).
-  // claude-fable-5-1: $10 / $50, cache hits $0.25 (0.025x), 5m cache writes $12.50. Source: ANTHROPIC.
+  // claude-fable-5-2: $8 / $40, cache hits $0.20 (0.025x), 5m cache writes $10. Source: ANTHROPIC. The Best profile's
+  // big tier since 2026-11-29 (B-192).
+  { provider: 'anthropic', model: 'claude-fable-5-2', inputPerMTok: 8, outputPerMTok: 40, cacheReadPerMTok: 0.2, cacheWritePerMTok: 10, source: ANTHROPIC },
+  // claude-fable-5-1: $10 / $50, cache hits $0.25 (0.025x), 5m cache writes $12.50. Source: ANTHROPIC. The Best
+  // profile's big tier until 2026-11-29.
   { provider: 'anthropic', model: 'claude-fable-5-1', inputPerMTok: 10, outputPerMTok: 50, cacheReadPerMTok: 0.25, cacheWritePerMTok: 12.5, source: ANTHROPIC },
   // claude-opus-5-5: $4 / $20, cache hits $0.20 (0.05x), 5m cache writes $5. Source: ANTHROPIC.
   { provider: 'anthropic', model: 'claude-opus-5-5', inputPerMTok: 4, outputPerMTok: 20, cacheReadPerMTok: 0.2, cacheWritePerMTok: 5, source: ANTHROPIC },
@@ -135,7 +146,7 @@ export const PRICES: readonly PriceRow[] = [
   { provider: 'anthropic', model: 'claude-opus-4-8', inputPerMTok: 5, outputPerMTok: 25, cacheReadPerMTok: 0.5, cacheWritePerMTok: 6.25, source: ANTHROPIC },
 
   // OpenAI, Standard processing. The page has two context lengths, "Short: ≤272K input tokens" and "Long: >272K input
-  // tokens", for these three text models; each row is its short rates, with its long ones in `longContext`, so a call
+  // tokens", for these text models; each row is its short rates, with its long ones in `longContext`, so a call
   // whose prompt is longer than 272,000 tokens is charged the long rates on all its tokens (tokenCost; LC-TIERS, block
   // 2). byway's prompts are mostly well under, but a maximal brief can pass it: Start accepts about 1,020,000 characters
   // of brief and attachments, roughly 255,000 tokens of English, which the estimate (estimate.ts) counts at about
@@ -152,8 +163,33 @@ export const PRICES: readonly PriceRow[] = [
   // Chat Completions offers only the 30-minute lifetime (the SDK: the ttl "defaults to `30m`, which is currently the
   // only supported value"), so the page's 12-hour write rate (2.5×, the Responses API) does not apply. Until 2026-10-21
   // these rows had no write rate, so a written token was charged at the input rate, a fifth below its cost.
+  // gpt-6.2-astra: $8 / $40, cached input $0.40, 30-minute cache writes $10; long context $16 / $60, cached input
+  // $0.80, 30-minute cache writes $20. Source: OPENAI. The OpenAI profile's big tier, and the Balanced and Best
+  // profiles' other-family model, since 2026-11-29 (B-192).
+  {
+    provider: 'openai',
+    model: 'gpt-6.2-astra',
+    inputPerMTok: 8,
+    outputPerMTok: 40,
+    cacheReadPerMTok: 0.4,
+    cacheWritePerMTok: 10,
+    longContext: { aboveInputTokens: 272_000, inputPerMTok: 16, outputPerMTok: 60, cacheReadPerMTok: 0.8, cacheWritePerMTok: 20 },
+    source: OPENAI,
+  },
+  // gpt-6.2-sol: $2 / $10, cached input $0.10, 30-minute cache writes $2.50; long context $4 / $15, cached input $0.20,
+  // 30-minute cache writes $5. Source: OPENAI. The OpenAI profile's mid tier since 2026-11-29 (B-192).
+  {
+    provider: 'openai',
+    model: 'gpt-6.2-sol',
+    inputPerMTok: 2,
+    outputPerMTok: 10,
+    cacheReadPerMTok: 0.1,
+    cacheWritePerMTok: 2.5,
+    longContext: { aboveInputTokens: 272_000, inputPerMTok: 4, outputPerMTok: 15, cacheReadPerMTok: 0.2, cacheWritePerMTok: 5 },
+    source: OPENAI,
+  },
   // gpt-6-astra: $10 / $50, cached input $1, 30-minute cache writes $12.50; long context $20 / $75, cached input $2,
-  // 30-minute cache writes $25. Source: OPENAI.
+  // 30-minute cache writes $25. Source: OPENAI. In the profiles until 2026-11-29.
   {
     provider: 'openai',
     model: 'gpt-6-astra',
@@ -165,7 +201,7 @@ export const PRICES: readonly PriceRow[] = [
     source: OPENAI,
   },
   // gpt-6.1-sol: $2 / $10, cached input $0.10, 30-minute cache writes $2.50; long context $4 / $15, cached input $0.20,
-  // 30-minute cache writes $5. Source: OPENAI.
+  // 30-minute cache writes $5. Source: OPENAI. The OpenAI profile's mid tier until 2026-11-29.
   {
     provider: 'openai',
     model: 'gpt-6.1-sol',
@@ -192,7 +228,9 @@ export const PRICES: readonly PriceRow[] = [
   // gpt-image-2.5-flare and gpt-image-2.5-sunburst: text input $5, image output $30 per 1M tokens. Source: OPENAI. The
   // page gives them one context length. Since 2026-11-16 it lists each as an Image row (input $8, output $30, cached
   // input $2) and a Text row (input $5, cached input $1.25), hides the 2.5 models in its Standard table behind a toggle,
-  // and lists GPT Image 2.6 beside them at the same prices.
+  // and lists GPT Image 2.6 beside them at the same prices. Since 2026-11-29 the Best and OpenAI profiles use
+  // gpt-image-2.6-sunburst and gpt-image-2.6-flare (B-192), priced as the 2.5 models, with the same planning bound
+  // below (Claude's choice: OpenAI publishes no per-image figure for 2.6 either).
   // byway sends them a text prompt only, so their image input price ($8) does not apply. Their cached text input ($1.25)
   // is not recorded: the page says cached input rates for these models "only apply to images generated with the
   // Responses API", and byway uses the Images API. The page lists no cache-write rate for them. OpenAI publishes no
@@ -205,6 +243,8 @@ export const PRICES: readonly PriceRow[] = [
   // choice: lowering it lowers every image reservation, which is the money path's to decide).
   { provider: 'openai', model: 'gpt-image-2.5-flare', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
   { provider: 'openai', model: 'gpt-image-2.5-sunburst', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
+  { provider: 'openai', model: 'gpt-image-2.6-flare', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
+  { provider: 'openai', model: 'gpt-image-2.6-sunburst', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
 
   // Google Gemini API, paid tier, Standard. gemini-3.1-pro-preview is priced by prompt length, "prompts <= 200k tokens"
   // and "prompts > 200k tokens" (input; its output rates read "prompts <= 200k" and "prompts > 200k"): its row is the
@@ -267,7 +307,7 @@ export const PRICES: readonly PriceRow[] = [
     inputPerMTok: 0,
     outputPerMTok: 0,
     perSecondUsd: 0.07,
-    source: 'fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28',
+    source: 'fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video, read 2026-10-18, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29',
   },
   // kling-video/v3/pro/image-to-video: "$0.112 (audio off)" per second of video ($0.168 with audio, $0.196 with voice
   // control). The gateway always sends generate_audio: false.
@@ -277,11 +317,11 @@ export const PRICES: readonly PriceRow[] = [
     inputPerMTok: 0,
     outputPerMTok: 0,
     perSecondUsd: 0.112,
-    source: 'fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28',
+    source: 'fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video, read 2026-10-18, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29',
   },
   // ffmpeg-api/extract-frame (the relay anchor: a clip's last frame): "Your request will cost $0.0002 per second" of
   // compute. fal does not report the seconds to the client; the gateway charges a fixed upper bound (providers/fal.ts).
-  { provider: 'fal', model: 'fal-ai/ffmpeg-api/extract-frame', inputPerMTok: 0, outputPerMTok: 0, perSecondUsd: 0.0002, source: 'fal.ai/models/fal-ai/ffmpeg-api/extract-frame, read 2026-10-18, 2026-10-22, 2026-11-16 and 2026-11-28' },
+  { provider: 'fal', model: 'fal-ai/ffmpeg-api/extract-frame', inputPerMTok: 0, outputPerMTok: 0, perSecondUsd: 0.0002, source: 'fal.ai/models/fal-ai/ffmpeg-api/extract-frame, read 2026-10-18, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29' },
 
   // The demo-mode mock costs nothing.
   { provider: 'mock', model: 'mock-big', inputPerMTok: 0, outputPerMTok: 0, source: 'byway mock provider, 2026-10-07' },
