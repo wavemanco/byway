@@ -180,7 +180,10 @@ describe('a start that failed after Temporal may have accepted it', () => {
     const client = new Proxy(real, { get: (target, prop) => (prop === 'workflow' ? workflow : bound(target, prop)) });
     const began = Date.now();
     await expect(createRunnerClient({ client, store }).start(input({ runId: RUN_ID }))).rejects.toMatchObject({ code: 14 });
-    expect(Date.now() - began).toBeLessThan(DESCRIBE_AFTER_FAILED_START_MS + 3_000);
+    // Within the describe's limit plus 10 s: it took 9.1 s on Linux CI (2026-11-02) and in a full suite beside other
+    // work on the owner's machine (2026-11-28), and 5.3 to 6.4 s alone, while a second full retry would take about 25 s
+    // (B-183).
+    expect(Date.now() - began).toBeLessThan(DESCRIBE_AFTER_FAILED_START_MS + 10_000);
     expect(await store.getRun(RUN_ID)).toMatchObject({ status: 'failed', error: ENGINE_DOWN_AT_START });
     await connection.close();
   }, 60_000);

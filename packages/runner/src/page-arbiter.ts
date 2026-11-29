@@ -1,5 +1,5 @@
 /**
- * VOICE's browser arbiter for a web page (F07, ADR-0081). The page reader (page-copy.ts and html-tokens.ts) is a model of
+ * VOICE's browser arbiter for a web page (F07, ADR-0081). The page reader (page-copy/read.ts and html-tokens.ts) is a model of
  * how browsers build and show a page, and placement and the in-code verifier both depend on it, so a misread there is a
  * write the verifier cannot see. The arbiter asks the browser: the runner's own Chromium, reading the page as a visitor
  * sees it, with JavaScript on (PageRenderer.shownText: the visitor read). It is the last word on every page write, and it

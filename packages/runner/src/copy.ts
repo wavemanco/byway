@@ -6,7 +6,7 @@
  * (keepsVoice, port rule 6): the deck locked at VOICE must be unchanged.
  *
  * - web-page: one line per run of visible text (a block, unless a line break or a tag other than inline formatting
- *   splits it), in reading order, link words in [brackets] (page-copy.ts reads, places and verifies it).
+ *   splits it), in reading order, link words in [brackets] (page-copy.ts's parts in page-copy/ read, place and verify it).
  * - prose: the whole Markdown document; the edited text becomes the artifact.
  * - options: each option's title, pitch and rationale under its "### A" label.
  * - media: the voice-over script at the early VOICE (locked after it), the headline, tagline and captions at the late one.
