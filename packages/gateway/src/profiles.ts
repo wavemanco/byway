@@ -16,11 +16,12 @@ const ref = (provider: ProviderId, model: string): ModelRef => ({ provider, mode
  *   each a current model; on 2026-11-29 the model-deprecations page lists all three as Active, retiring not sooner than
  *   2027-11-09, 2027-09-22 and 2027-09-28). Claude Fable 5.2 takes the Best profile's big tier from Claude Fable 5.1
  *   (Active, not sooner than 2027-09-01), with the same request surface: thinking always on, no sampling parameters.
- * - OpenAI: developers.openai.com/api/docs/models (gpt-6.2-astra, gpt-6.2-sol, gpt-image-2.6-flare,
- *   gpt-image-2.6-sunburst; on 2026-11-29 all four listed, and none named on developers.openai.com/api/docs/deprecations
- *   except as the image models' recommended replacements). They take the places of gpt-6-astra, gpt-6.1-sol,
- *   gpt-image-2.5-flare and gpt-image-2.5-sunburst, whose models page that day lists the 2.5 image models but not
- *   gpt-6-astra or gpt-6.1-sol.
+ * - OpenAI: developers.openai.com/api/docs/models (gpt-6.2-astra, gpt-6.2-sol, gpt-image-2.5-flare,
+ *   gpt-image-2.5-sunburst; on 2026-11-29 all four listed, and none on developers.openai.com/api/docs/deprecations except
+ *   the 2.5 image models as the replacements of older ones). gpt-6.2-astra and gpt-6.2-sol take the places of
+ *   gpt-6-astra and gpt-6.1-sol, which that day's models page no longer lists. The image models stay on GPT Image 2.5:
+ *   GPT Image 2.6 has its token rates but, by the calculator in OpenAI's image-generation guide, about 3.3 times its
+ *   output tokens at the medium quality byway asks for (the owner's "Keep 2.5 for images (Recommended)", 2026-11-30).
  * - Google: ai.google.dev/gemini-api/docs/models (page dated 2026-10-13) and ai.google.dev/gemini-api/docs/deprecations
  *   (2026-10-12): gemini-3.8-flash and gemini-nano-banana-2.1 are stable; gemini-3.1-pro-preview is still a preview
  *   (listed without a status), and no shutdown date is announced for any of the three. On 2026-11-16 the deprecations
@@ -56,7 +57,7 @@ export const PROFILES: readonly ModelProfile[] = [
     label: 'Best: Claude Fable 5.2 judges, Claude Opus 5.5 builds',
     tiers: { big: ref('anthropic', 'claude-fable-5-2'), mid: ref('anthropic', 'claude-opus-5-5') },
     // OpenAI's "most capable model for image generation and editing"; needs an OpenAI key.
-    image: ref('openai', 'gpt-image-2.6-sunburst'),
+    image: ref('openai', 'gpt-image-2.5-sunburst'),
     // C5 relay links: Kling 3 Pro image-to-video (3–15 s clips, audio off) at $0.112 per second; needs a fal.ai key.
     video: ref('fal', 'fal-ai/kling-video/v3/pro/image-to-video'),
     // Needs an OpenAI key.
@@ -66,7 +67,7 @@ export const PROFILES: readonly ModelProfile[] = [
     id: 'openai',
     label: 'OpenAI: GPT-6.2 Astra judges, GPT-6.2 Sol builds',
     tiers: { big: ref('openai', 'gpt-6.2-astra'), mid: ref('openai', 'gpt-6.2-sol') },
-    image: ref('openai', 'gpt-image-2.6-flare'),
+    image: ref('openai', 'gpt-image-2.5-flare'),
     // Needs an Anthropic key.
     otherFamily: ref('anthropic', 'claude-opus-5-5'),
   },

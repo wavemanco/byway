@@ -209,8 +209,6 @@ describe('the price rows, as the providers documented them on 2026-10-18', () =>
     ['openai', 'gpt-6-luna', tokens(0.1, 0.5, { cacheReadPerMTok: 0.01, cacheWritePerMTok: 0.125 })],
     ['openai', 'gpt-image-2.5-flare', tokens(5, 30)],
     ['openai', 'gpt-image-2.5-sunburst', tokens(5, 30)],
-    ['openai', 'gpt-image-2.6-flare', tokens(5, 30)],
-    ['openai', 'gpt-image-2.6-sunburst', tokens(5, 30)],
     ['google', 'gemini-3.1-pro-preview', tokens(2, 12, { cacheReadPerMTok: 0.2 })],
     ['google', 'gemini-3.8-flash', tokens(0.75, 3.75, { cacheReadPerMTok: 0.075 })],
     ['google', 'gemini-nano-banana-2.1', { ...tokens(1.5, 7.5), perImageUsd: 0.0336 }],
@@ -227,7 +225,7 @@ describe('the price rows, as the providers documented them on 2026-10-18', () =>
 
   it('covers every row a provider charges for', () => {
     const paid = PRICES.filter((r) => r.provider !== 'mock' && r.from === undefined).map((r) => `${r.provider} ${r.model}`);
-    expect(paid).toHaveLength(24);
+    expect(paid).toHaveLength(22);
   });
 });
 

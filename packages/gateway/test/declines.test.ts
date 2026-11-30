@@ -236,12 +236,12 @@ describe('a decline gets one retry on the same model, then a plain failure (ADR-
     expect(a.declined).toMatchObject({ provider: 'google', kind: 'image', reason: 'IMAGE_SAFETY', retry: 'answered' });
     expect(google.calls).toHaveLength(2);
     const b = await g.image(imageReq({ profileId: 'best' }));
-    expect(b.declined).toMatchObject({ provider: 'openai', model: 'gpt-image-2.6-sunburst', kind: 'image', reason: 'moderation_blocked', retry: 'answered', costUsd: 0 });
+    expect(b.declined).toMatchObject({ provider: 'openai', model: 'gpt-image-2.5-sunburst', kind: 'image', reason: 'moderation_blocked', retry: 'answered', costUsd: 0 });
     expect(openai.calls).toHaveLength(2);
     // Each attempt is worded from its own cost: the block, recorded at no cost, is not called billed.
     expect(b.costUsd).toBeGreaterThan(0);
     expect(declineStory(b.declined!)).toBe(
-      `OpenAI’s model gpt-image-2.6-sunburst declined this image (reason given: moderation_blocked). byway asked it once more, and it answered. The retry was billed: ${usd(b.costUsd)}; byway recorded no cost for the declined attempt.`,
+      `OpenAI’s model gpt-image-2.5-sunburst declined this image (reason given: moderation_blocked). byway asked it once more, and it answered. The retry was billed: ${usd(b.costUsd)}; byway recorded no cost for the declined attempt.`,
     );
     const lines = ledgerLines();
     expect(lines.map((e) => [e.provider, e.kind, e.declined !== undefined, e.retryOf !== undefined])).toEqual([

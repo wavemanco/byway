@@ -96,10 +96,11 @@ export interface LongContextTier {
 //
 // Every row was read again on 2026-11-29, when the profiles moved to the newer models at the owner's "All four, now
 // (Recommended)" (backlog row B-192): every figure the rows record matched its page (scripts/price-report.ts, and each
-// page read in full), and the rows of claude-fable-5-2, gpt-6.2-astra, gpt-6.2-sol, gpt-image-2.6-flare and
-// gpt-image-2.6-sunburst were added from their pages that day. The models they replace in the profiles keep their rows:
-// each is still offered, and a run started on one before the move is still priced at its own row. PRICES_CHECKED is
-// that day.
+// page read in full), and the rows of claude-fable-5-2, gpt-6.2-astra and gpt-6.2-sol were added from their pages that
+// day. The models they replace in the profiles keep their rows: each is still offered, and a run started on one before
+// the move is still priced at its own row. GPT Image 2.6 has no row: the image rows stay on GPT Image 2.5 (the owner's
+// "Keep 2.5 for images (Recommended)"), since by OpenAI's image-generation guide 2.6 takes about 3.3 times 2.5's output
+// tokens at medium quality, at the same rates per token. PRICES_CHECKED is that day.
 const ANTHROPIC = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-10-18, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29';
 const OPENAI = 'developers.openai.com/api/docs/pricing, read 2026-10-18, 2026-10-21, 2026-10-22, 2026-11-16, 2026-11-28 and 2026-11-29';
 const GOOGLE = 'ai.google.dev/gemini-api/docs/pricing (page dated 2026-10-16), read 2026-10-18, 2026-10-21 (page dated 2026-10-19), 2026-10-22 (page dated 2026-10-22), 2026-11-16 (moved to aistudio.google.com/docs/pricing), 2026-11-28 and 2026-11-29';
@@ -228,9 +229,9 @@ export const PRICES: readonly PriceRow[] = [
   // gpt-image-2.5-flare and gpt-image-2.5-sunburst: text input $5, image output $30 per 1M tokens. Source: OPENAI. The
   // page gives them one context length. Since 2026-11-16 it lists each as an Image row (input $8, output $30, cached
   // input $2) and a Text row (input $5, cached input $1.25), hides the 2.5 models in its Standard table behind a toggle,
-  // and lists GPT Image 2.6 beside them at the same prices. Since 2026-11-29 the Best and OpenAI profiles use
-  // gpt-image-2.6-sunburst and gpt-image-2.6-flare (B-192), priced as the 2.5 models, with the same planning bound
-  // below (Claude's choice: OpenAI publishes no per-image figure for 2.6 either).
+  // and lists GPT Image 2.6 beside them at the same prices per token. OpenAI's image-generation guide (read 2026-11-29)
+  // says "Equal token rates don't mean equal cost per image": its calculator gives 2.6 about 3.3 times 2.5's output
+  // tokens at medium quality (4.2 at low), so the profiles keep 2.5 (B-192).
   // byway sends them a text prompt only, so their image input price ($8) does not apply. Their cached text input ($1.25)
   // is not recorded: the page says cached input rates for these models "only apply to images generated with the
   // Responses API", and byway uses the Images API. The page lists no cache-write rate for them. OpenAI publishes no
@@ -243,8 +244,6 @@ export const PRICES: readonly PriceRow[] = [
   // choice: lowering it lowers every image reservation, which is the money path's to decide).
   { provider: 'openai', model: 'gpt-image-2.5-flare', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
   { provider: 'openai', model: 'gpt-image-2.5-sunburst', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
-  { provider: 'openai', model: 'gpt-image-2.6-flare', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
-  { provider: 'openai', model: 'gpt-image-2.6-sunburst', inputPerMTok: 5, outputPerMTok: 30, estimatedOutputTokensPerImage: 8000, source: OPENAI },
 
   // Google Gemini API, paid tier, Standard. gemini-3.1-pro-preview is priced by prompt length, "prompts <= 200k tokens"
   // and "prompts > 200k tokens" (input; its output rates read "prompts <= 200k" and "prompts > 200k"): its row is the

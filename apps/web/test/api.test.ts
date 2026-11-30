@@ -495,7 +495,7 @@ describe('route handler logic', () => {
     const d = await deps();
     const fal = 'fal-ai/kling-video/v3/pro/image-to-video';
     expect(await updateAnswerWait(d, { provider: 'anthropic', model: 'claude-opus-5-5', minutes: 60 })).toMatchObject({ provider: 'anthropic', model: 'claude-opus-5-5', minutes: 60 });
-    expect(await updateAnswerWait(d, { provider: 'openai', model: 'gpt-image-2.6-flare', minutes: 5 })).toMatchObject({ minutes: 5 });
+    expect(await updateAnswerWait(d, { provider: 'openai', model: 'gpt-image-2.5-flare', minutes: 5 })).toMatchObject({ minutes: 5 });
     expect(await updateAnswerWait(d, { provider: 'fal', model: fal, minutes: 75 })).toMatchObject({ minutes: 75 });
     // Each kind's set, not the union the store takes: a text model's 5, an image model's 30, a video model's 20.
     const refused = [
@@ -513,7 +513,7 @@ describe('route handler logic', () => {
     expect((await d.services.store.getAnswerWaits(d.workspaceId)).map((w) => `${w.provider}/${w.model}: ${w.minutes}`)).toEqual([
       'anthropic/claude-opus-5-5: 60',
       `fal/${fal}: 75`,
-      'openai/gpt-image-2.6-flare: 5',
+      'openai/gpt-image-2.5-flare: 5',
     ]);
     // The request's shape: a provider, a model and whole minutes, nothing more.
     expect(AnswerWaitPatch.safeParse({ provider: 'anthropic', model: 'claude-opus-5-5', minutes: 30 }).success).toBe(true);
