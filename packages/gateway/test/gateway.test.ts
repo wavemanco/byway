@@ -263,7 +263,7 @@ describe('gateway: complete', () => {
   });
 
   it("maps every adapter's truncation to stopReason 'max-tokens'", async () => {
-    const openai = fakeOpenAI([{ model: 'gpt-6-astra', choices: [{ finish_reason: 'length', message: { content: '{"a":' } }], usage: { prompt_tokens: 10, completion_tokens: 1000 } }]);
+    const openai = fakeOpenAI([{ model: 'gpt-6.2-astra', choices: [{ finish_reason: 'length', message: { content: '{"a":' } }], usage: { prompt_tokens: 10, completion_tokens: 1000 } }]);
     const google = fakeGoogle([{ modelVersion: 'gemini-3.1-pro-preview', candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '- Drop' }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 1000 } }]);
     const g = gateway({ env: { OPENAI_API_KEY: OPENAI_KEY, GEMINI_API_KEY: 'AIza-test-not-real-0000000000000' }, clients: { openai: openai.client, google: google.client } });
     expect(await g.complete(req({ profileId: 'openai' }))).toMatchObject({ provider: 'openai', stopReason: 'max-tokens' });
@@ -377,9 +377,9 @@ describe('gateway: an answer that names no served model is settled as the reques
     const { client } = fakeOpenAI([{ model: model as string, choices: [{ finish_reason: 'stop', message: { content: 'Choice: A' } }], usage: { prompt_tokens: 1000, completion_tokens: 100 } }]);
     const g = gateway({ env: { ANTHROPIC_API_KEY: ANTHROPIC_KEY, OPENAI_API_KEY: OPENAI_KEY }, clients: { openai: client } });
     const res = await g.complete(req({ profileId: 'openai' }));
-    // gpt-6-astra: 1,000 input tokens at $10/M and 100 output at $50/M.
-    expect(ledgerLines()).toEqual([expect.objectContaining({ id: res.ledgerEntryId, requestedModel: 'gpt-6-astra', servedModel: 'gpt-6-astra', priceBasis: 'assumed', costUsd: 0.015 })]);
-    expect(res.servedModel).toBe('gpt-6-astra');
+    // gpt-6.2-astra: 1,000 input tokens at $8/M and 100 output at $40/M.
+    expect(ledgerLines()).toEqual([expect.objectContaining({ id: res.ledgerEntryId, requestedModel: 'gpt-6.2-astra', servedModel: 'gpt-6.2-astra', priceBasis: 'assumed', costUsd: 0.012 })]);
+    expect(res.servedModel).toBe('gpt-6.2-astra');
   });
 
   it('an OpenRouter completion that reports its cost: the cost it reports, the requested model, flagged assumed', async () => {

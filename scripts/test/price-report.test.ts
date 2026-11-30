@@ -230,7 +230,7 @@ describe("the weekly run's price report (PRICE-CADENCE)", () => {
     expect((await run(web({ 'https://developers.openai.com/_astro/pricing.Ab1.js?dpl=x': changed }).fetch)).lines).toEqual(expect.arrayContaining([flagged, NEXT]));
     // A script that cannot be read leaves the rates unread, which is said, for every tiered row.
     const unread = (await run(web({ 'https://developers.openai.com/_astro/pricing.Ab1.js?dpl=x': 503 }).fetch)).lines.filter((l) => !l.startsWith('::warning') && l.includes("the page's scripts do not give"));
-    expect(unread.map((l) => l.split(':')[0])).toEqual(['OpenAI gpt-6-astra', 'OpenAI gpt-6.1-sol', 'OpenAI gpt-6-luna']);
+    expect(unread.map((l) => l.split(':')[0])).toEqual(['OpenAI gpt-6.2-astra', 'OpenAI gpt-6.2-sol', 'OpenAI gpt-6-astra', 'OpenAI gpt-6.1-sol', 'OpenAI gpt-6-luna']);
   });
 
   it("reads OpenAI's Standard prices only: a model whose every price doubles or halves, in every table and every map, is flagged (PRICES-1)", async () => {
@@ -371,7 +371,7 @@ describe("the weekly run's price report (PRICE-CADENCE)", () => {
     expect(out.lines).toContain('Google: https://ai.google.dev/gemini-api/docs/pricing?hl=en could not be read (it answered 503), so this run did not check it.');
     expect(out.lines).toContain('OpenAI: every figure byway records was found on https://developers.openai.com/api/docs/pricing.');
     // A page that reads but shows none of its figures is flagged, not passed.
-    expect(out.lines.filter((l) => l.startsWith('Anthropic claude-'))).toHaveLength(5);
+    expect(out.lines.filter((l) => l.startsWith('Anthropic claude-'))).toHaveLength(6);
     expect(out.summary).toContain(out.lines[1]!);
     // An answer that is not JSON is unreadable too.
     expect((await run(web({ [OPENROUTER_MODELS]: '<html>' }).fetch)).lines[1]).toMatch(/^OpenRouter: its model list could not be read \(.+\), so this run did not check it\.$/);

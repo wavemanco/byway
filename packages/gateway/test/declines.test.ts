@@ -193,13 +193,13 @@ describe('a decline gets one retry on the same model, then a plain failure (ADR-
   });
 
   it('OpenAI, Google and OpenRouter completions: the same rule, on the same model', async () => {
-    const openai = fakeOpenAI([{ model: 'gpt-6-astra', choices: [{ finish_reason: 'stop', message: { content: null, refusal: 'I cannot help with that.' } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }]);
+    const openai = fakeOpenAI([{ model: 'gpt-6.2-astra', choices: [{ finish_reason: 'stop', message: { content: null, refusal: 'I cannot help with that.' } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }]);
     const google = fakeGoogle([{ modelVersion: 'gemini-3.1-pro-preview', candidates: [{ finishReason: 'SAFETY', content: { parts: [] } }], usageMetadata: { promptTokenCount: 100 } }]);
     const openrouter = fakeOpenAI([{ model: 'anthropic/claude-opus-5.5', choices: [{ finish_reason: 'content_filter', message: { content: '' } }], usage: { prompt_tokens: 100, completion_tokens: 0, cost: 0.0004 } }]);
     const g = gateway({ clients: { openai: openai.client, google: google.client, openrouter: openrouter.client } });
     const a = await g.complete(req({ profileId: 'openai' }));
-    expect(a.declined).toMatchObject({ provider: 'openai', model: 'gpt-6-astra', reason: 'I cannot help with that.', retry: 'answered' });
-    expect(openai.calls.map((c) => c.model)).toEqual(['gpt-6-astra', 'gpt-6-astra']);
+    expect(a.declined).toMatchObject({ provider: 'openai', model: 'gpt-6.2-astra', reason: 'I cannot help with that.', retry: 'answered' });
+    expect(openai.calls.map((c) => c.model)).toEqual(['gpt-6.2-astra', 'gpt-6.2-astra']);
     const b = await g.complete(req({ profileId: 'google' }));
     expect(b.declined).toMatchObject({ provider: 'google', model: 'gemini-3.1-pro-preview', reason: 'SAFETY', retry: 'answered' });
     expect(google.calls.map((c) => c.model)).toEqual(['gemini-3.1-pro-preview', 'gemini-3.1-pro-preview']);

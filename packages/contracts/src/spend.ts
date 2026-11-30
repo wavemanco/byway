@@ -164,10 +164,10 @@ const own = <T extends object>(table: T, key: unknown): boolean => typeof key ==
  * flagged `priceBasis: 'assumed'`. So one hand-edited or damaged line can only pause paid calls until it is
  * acknowledged, never put every later call over budget for good (N4: a cost of 1e303 summed to Infinity).
  *
- * It is far above what v1 calls cost (prices.ts, as read 2026-10-07). A completion's output is at most 128,000 tokens
- * (the gateway's limit): $6.40 at the dearest output rate ($50 per million: Fable 5.1, GPT-6 Astra). With a million
- * input tokens at the dearest input rate ($12.50 per million, Fable 5.1's cache writes) it is $18.90, under a fiftieth
- * of the ceiling. One call is one attempt on one model: byway asks no provider for a fallback model, and the retry after
+ * It is far above what v1 calls cost (prices.ts, as read 2026-11-29). A completion's output is at most 128,000 tokens
+ * (the gateway's limit): $9.60 at the dearest output rate ($75 per million, gpt-6-astra's above 272,000 input tokens).
+ * With a million input tokens at the dearest input rate ($25 per million, that tier's cache writes) it is $34.60, under
+ * a twenty-eighth of the ceiling. One call is one attempt on one model: byway asks no provider for a fallback model, and the retry after
  * a decline is a call of its own (ADR-0102). The longest clip (60 s) at the dearest rate ($0.112 a second, Kling v3) is $6.72, with $0.002 for its last
  * frame; one image is about $0.25. Input has no fixed limit, but a call estimated above the ceiling is refused, so it
  * holds whatever a model accepts.

@@ -60,15 +60,15 @@ describe('exposure register', () => {
     await g.complete(call({}));
     clock = new Date('2026-10-09T08:00:00Z');
     await g.complete(call({}));
-    expect(registerLines()).toEqual([{ provider: 'openai', family: 'openai', model: 'gpt-6-astra', role: 'critic', workspaceId: 'ws-1', firstUsedOn: '2026-10-07' }]);
+    expect(registerLines()).toEqual([{ provider: 'openai', family: 'openai', model: 'gpt-6.2-astra', role: 'critic', workspaceId: 'ws-1', firstUsedOn: '2026-10-07' }]);
     // Another role, another workspace and another family are each new exposures.
     await g.complete(call({ purpose: 'judge:web-page' }));
     await g.complete(call({ workspaceId: 'ws-2' }));
     await g.complete(call({ profileId: 'google' }));
     expect(registerLines().map((e) => [e.model, e.role, e.workspaceId, e.firstUsedOn])).toEqual([
-      ['gpt-6-astra', 'critic', 'ws-1', '2026-10-07'],
-      ['gpt-6-astra', 'judge', 'ws-1', '2026-10-09'],
-      ['gpt-6-astra', 'critic', 'ws-2', '2026-10-09'],
+      ['gpt-6.2-astra', 'critic', 'ws-1', '2026-10-07'],
+      ['gpt-6.2-astra', 'judge', 'ws-1', '2026-10-09'],
+      ['gpt-6.2-astra', 'critic', 'ws-2', '2026-10-09'],
       ['gemini-3.1-pro-preview', 'critic', 'ws-1', '2026-10-09'],
     ]);
   });
@@ -77,8 +77,8 @@ describe('exposure register', () => {
     const g = gateway();
     await g.complete(call({ profileId: 'balanced' }));
     expect(existsSync(join(dir, EXPOSURE_FILENAME))).toBe(false);
-    await g.complete(call({ profileId: 'balanced', model: { provider: 'openai', model: 'gpt-6-astra' } }));
-    expect(registerLines()).toEqual([expect.objectContaining({ provider: 'openai', model: 'gpt-6-astra', role: 'critic' })]);
+    await g.complete(call({ profileId: 'balanced', model: { provider: 'openai', model: 'gpt-6.2-astra' } }));
+    expect(registerLines()).toEqual([expect.objectContaining({ provider: 'openai', model: 'gpt-6.2-astra', role: 'critic' })]);
   });
 
   it('records only judging purposes: building, cutting or sweeping on another family is not recorded here', async () => {
