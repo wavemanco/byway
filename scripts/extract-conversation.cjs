@@ -1,7 +1,7 @@
 // Extracts the owner's typed messages and question answers from a Claude Code session transcript, after the end of
 // docs/adr/evidence/conversation.md, in docs/adr/evidence/conversation-continued.md's form (AGENTS.md, "The conversation
-// record"). Times are written in UTC-7, the record's local time while the owner was on Pacific daylight time.
-// shortcut: the offset is fixed at UTC-7; change it when the owner's local offset changes (UTC-8 after 2026-11-01).
+// record"). Times are written in Pacific time with its daylight rule, the owner's local time (UTC-7 in summer, UTC-8 in
+// winter), with UTC in brackets. Until 2026-12-01 they were written at UTC-7 all year (backlog row B-191).
 //   node scripts/extract-conversation.cjs <transcript.jsonl> <out.md>
 const fs=require('fs');
 const [,, src, out] = process.argv;
@@ -12,7 +12,9 @@ const asks=new Map();
 for(const o of recs) if(o.type==='assistant'&&Array.isArray(o.message?.content)) for(const p of o.message.content) if(p.type==='tool_use'&&p.name==='AskUserQuestion') asks.set(p.id,{ts:o.timestamp,input:p.input,side:!!o.isSidechain});
 const entries=[]; const seen=new Set();
 function part(p){ return p.type==='text'?p.text:'['+p.type+']'; }
-function local(ts){ const d=new Date(Date.parse(ts)-7*3600e3); const s=d.toISOString(); return s.slice(0,23)+'-07:00'; }
+const PT=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'longOffset'});
+function local(ts){ const t=Date.parse(ts); const [,sign,h,m]=/GMT([+-])(\d\d):(\d\d)/.exec(PT.formatToParts(t).find(p=>p.type==='timeZoneName').value);
+  const off=(sign==='-'?-1:1)*(h*60+ +m)*60e3; return new Date(t+off).toISOString().slice(0,23)+sign+h+':'+m; }
 function add(ts,kind,text){ const key=kind+'|'+text.trim(); if(kind==='USER'&&seen.has(key)) return; seen.add(key); entries.push({ts,kind,text}); }
 for(const o of recs){
   if(!o.timestamp||o.timestamp<=CUT) continue;
