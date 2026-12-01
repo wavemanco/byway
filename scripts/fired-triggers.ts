@@ -29,8 +29,9 @@ export interface Fired {
   matched: string[];
 }
 
-// A path: a word with a slash in it, or a file name with an extension byway uses.
-const PATH = /(?:[\w@.-]+\/)+[\w@.-]*|[\w-]+(?:\.[\w-]+)*\.(?:tsx?|mts|cts|mjs|cjs|js|md|ya?ml|json|html|css|sh|sql)\b/g;
+// A path: a word with a slash in it, a file name with an extension byway uses, or a dotfile's name (.node-version),
+// which B-095's Trigger names and which no slash or extension marks.
+const PATH = /(?:[\w@.-]+\/)+[\w@.-]*|[\w-]+(?:\.[\w-]+)*\.(?:tsx?|mts|cts|mjs|cjs|js|md|ya?ml|json|html|css|sh|sql)\b|(?<![\w.])\.[a-z][\w-]*(?:\.[\w-]+)*/g;
 // A code name: camelCase (not a word such as macOS), Name.member, or UPPER_SNAKE.
 const CODE = /\b(?:[a-z]+[A-Z][a-z0-9]+[A-Za-z0-9]*|[A-Z][A-Za-z0-9]*\.[a-z][A-Za-z0-9]*|[A-Z][A-Z0-9]*_[A-Z0-9_]+)\b/g;
 

@@ -28,6 +28,9 @@ describe('which triggers a diff fires', () => {
       code: ['redactMessage', 'SpendBook.abandon', 'PRICES_CHECKED'],
     });
     expect(namedIn('With macOS support, before the first live run (ADR-0110), or on 2026-11-05.')).toEqual({ paths: [], code: [] });
+    // A dotfile has no slash or extension to mark it; versions, e.g. and an ellipsis are not one.
+    expect(namedIn('At the next upgrade of Node (.node-version), when an advisory names undici 7.30, e.g. on 24.22.3...or later.')).toEqual({ paths: ['.node-version'], code: [] });
+    expect(touches('.node-version', '.node-version')).toBe(true);
   });
 
   it('a named path is touched by the same file, a file of that name, or a file under that folder', () => {
